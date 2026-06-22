@@ -1,0 +1,208 @@
+.usage-item .el-progress {
+  margin-top: 12px;
+}
+
+.usage-back {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #3c4552;
+  font-size: 46px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.usage-hero {
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  border-radius: 30px;
+  padding: 28px 24px;
+  background:
+    radial-gradient(circle at 88% 4%, rgba(207, 231, 220, 0.45), transparent 30%),
+    linear-gradient(145deg, rgba(255, 251, 244, 0.92), rgba(246, 238, 226, 0.72)),
+    #fbf4ea;
+  margin-bottom: 16px;
+}
+
+.usage-hero h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #23302c;
+}
+
+.usage-hero p {
+  margin: 0;
+  font-size: 13px;
+  color: #66726d;
+}
+
+/* ─── Card base ─── */
+.usage-card {
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  border-radius: 24px;
+  padding: 20px;
+  background: #fffaf2;
+  margin-bottom: 16px;
+}
+
+.usage-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.usage-card-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #23302c;
+}
+
+/* ─── Monthly usage card ─── */
+.usage-monthly-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.usage-monthly-numbers {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.usage-monthly-used span {
+  display: block;
+  font-size: 12px;
+  color: #66726d;
+  margin-bottom: 2px;
+}
+
+.usage-monthly-used strong {
+  font-size: 26px;
+  font-weight: 700;
+  color: #23302c;
+}
+
+.usage-monthly-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.usage-monthly-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #e8ddd0;
+  overflow: hidden;
+}
+
+.usage-monthly-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.usage-monthly-percent {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: right;
+}
+
+.usage-monthly-refresh {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(15, 143, 119, 0.06);
+  text-align: center;
+}
+
+.usage-monthly-refresh span {
+  font-size: 13px;
+  color: #0f8f77;
+  font-weight: 500;
+}
+
+/* ─── Subscription card ─── */
+.usage-sub-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.usage-sub-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #23302c;
+}
+
+.usage-sub-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.usage-sub-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #f0e8dd;
+  color: #23302c;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.usage-sub-btn:hover {
+  background: #e6ddd0;
+}
+
+.usage-sub-badge {
+  display: inline-block;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #f0e8dd;
+  color: #66726d;
+}
+
+.usage-sub-badge.badge-member {
+  background: rgba(15, 143, 119, 0.1);
+  color: #0f8f77;
+}
+
+.usage-sub-expire {
+  margin-bottom: 14px;
+}
+
+.usage-sub-expire-label {
+  display: block;
+  font-size: 12px;
+  color: #66726d;
+  margin-bottom: 4px;
+}
+
+.usage-sub-expire-value {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: #23302c;
+}
+
+.usage-sub-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #66726d;
+  line-height: 1.5;
+}

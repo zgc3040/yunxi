@@ -1,0 +1,234 @@
+.payment-page {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding-bottom: 112px;
+}
+
+.payment-back {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #3c4552;
+  font-size: 46px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.payment-card {
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  border-radius: 30px;
+  padding: 26px;
+  background:
+    radial-gradient(circle at 88% 4%, rgba(207, 231, 220, 0.45), transparent 30%),
+    rgba(255, 250, 242, 0.84);
+  box-shadow: 0 20px 54px rgba(80, 62, 44, 0.1);
+}
+
+.payment-card h1,
+.payment-card h2 {
+  margin: 0;
+  color: #29251f;
+  line-height: 1.15;
+  font-weight: 900;
+}
+
+.payment-card h1 {
+  font-size: 34px;
+}
+
+.payment-card h2 {
+  font-size: 24px;
+}
+
+.payment-card p {
+  margin: 12px 0 0;
+  color: #756d62;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.payment-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  border-radius: 22px;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.payment-plan span,
+.payment-paybar span {
+  color: #7b7165;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.payment-plan strong,
+.payment-paybar strong {
+  color: #f05261;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.payment-methods-card {
+  display: grid;
+  gap: 14px;
+}
+
+.payment-method {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: 1px solid rgba(119, 101, 80, 0.12);
+  border-radius: 22px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #29251f;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.payment-method.active {
+  border-color: rgba(15, 143, 119, 0.42);
+  box-shadow: 0 14px 36px rgba(15, 143, 119, 0.12);
+  transform: translateY(-1px);
+}
+
+.payment-method-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(119, 101, 80, 0.12);
+}
+
+.payment-method-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.payment-method-icon i {
+  color: #0f8f77;
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.payment-method > span:nth-child(2) {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.payment-method b {
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: rgba(35, 32, 27, 0.08);
+  color: #2d2a24;
+  font-size: 13px;
+}
+
+.payment-method.active b {
+  background: #2578ff;
+  color: #fff;
+}
+
+.payment-empty {
+  margin: 0;
+  color: #82786c;
+}
+
+.payment-paybar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  position: fixed;
+  right: max(16px, calc((100vw - 560px) / 2 + 20px));
+  bottom: 18px;
+  left: max(16px, calc((100vw - 560px) / 2 + 20px));
+  z-index: 30;
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  border-radius: 18px;
+  padding: 16px 22px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 -10px 30px rgba(69, 88, 117, 0.14);
+  backdrop-filter: blur(16px);
+}
+
+.payment-paybar strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 27px;
+}
+
+.payment-confirm-button.el-button {
+  min-width: 176px;
+  min-height: 58px;
+  border: 0;
+  border-radius: 999px;
+  background: #2578ff;
+  box-shadow: 0 8px 24px rgba(37, 120, 255, 0.32);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.payment-confirm-button.el-button span {
+  color: #fff;
+}
+
+.payment-confirm-button.el-button:hover,
+.payment-confirm-button.el-button:focus {
+  transform: translateY(-2px);
+  background: #1a5fd4;
+  box-shadow: 0 14px 32px rgba(37, 120, 255, 0.44);
+  color: #fff;
+}
+
+.payment-confirm-button.el-button:hover span,
+.payment-confirm-button.el-button:focus span {
+  color: #fff;
+}
+
+.payment-notice-card {
+  display: grid;
+  gap: 14px;
+}
+
+.payment-notice-title {
+  margin: 0;
+  color: #1d2129;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.payment-notice-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: decimal;
+  display: grid;
+  gap: 8px;
+}
+
+.payment-notice-list li {
+  color: #86909c;
+  font-size: 13px;
+  line-height: 1.6;
+}

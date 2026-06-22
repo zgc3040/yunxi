@@ -1,0 +1,239 @@
+@media (max-width: 860px)  {
+  .el-message {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .el-message-fade-enter-from,
+  .el-message-fade-leave-to {
+    transform: translateX(-50%) translateY(-20px) !important;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px)  {
+  .app-page {
+    width: min(100% - 20px, 720px);
+    padding: 10px 0;
+  }
+
+  .mobile-shell {
+    width: min(100% - 16px, 720px);
+    padding: 8px 0 104px;
+  }
+
+  .agent-create-card {
+    border-radius: 28px;
+    padding: 30px 24px;
+  }
+
+  .agent-create-card h2 {
+    margin-bottom: 22px;
+    font-size: 34px;
+  }
+
+  .agent-intro,
+  .agent-desc {
+    font-size: 18px;
+  }
+
+  .agent-tags {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .agent-tags span {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .agent-info-list article {
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  .agent-info-list strong {
+    font-size: 17px;
+  }
+
+  .agent-create-actions {
+    grid-template-columns: minmax(0, 1fr) 78px;
+    gap: 12px;
+  }
+
+  .agent-preview-button {
+    min-height: 56px;
+    font-size: 18px;
+  }
+
+  .agent-create-button {
+    width: 78px;
+    height: 78px;
+    font-size: 20px;
+  }
+
+  .agent-template-card {
+    border-radius: 22px;
+    padding: 20px;
+    min-height: auto;
+  }
+
+  .agent-template-card h3 {
+    font-size: 25px;
+  }
+
+  .agent-template-card p {
+    font-size: 16px;
+  }
+
+  .create-agent-card {
+    gap: 14px;
+  }
+
+  .agent-profile-grid article {
+    padding: 14px 16px;
+  }
+
+  .agent-profile-grid strong {
+    font-size: 16px;
+  }
+
+  .bottom-nav {
+    bottom: 12px;
+    width: min(390px, calc(100% - 20px));
+    padding: 7px;
+  }
+
+  .bottom-nav button {
+    min-height: 50px;
+  }
+
+  h1 {
+    font-size: 42px;
+    line-height: 1.05;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  .lead {
+    margin-bottom: 22px;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .hero-panel,
+  .work-grid,
+  .role-grid,
+  .admin-grid,
+  .admin-page {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-panel {
+    min-height: auto;
+  }
+
+  .hero-copy,
+  .status-board,
+  .admin-content {
+    padding: 22px;
+  }
+
+  .hero-actions,
+  .section-actions {
+    width: 100%;
+  }
+
+  .hero-actions .el-button,
+  .section-actions .el-button {
+    flex: 1 1 auto;
+    min-width: 112px;
+  }
+
+  .card-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .role-action {
+    min-height: 48px;
+  }
+
+  .role-section,
+  .work-card,
+  .role-card {
+    padding: 18px;
+  }
+
+  .section-title h2 {
+    font-size: 26px;
+  }
+
+  .role-card {
+    min-height: auto;
+  }
+
+  .role-card h3 {
+    font-size: 20px;
+  }
+
+  .admin-sidebar {
+    padding: 18px;
+  }
+
+  .admin-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-content {
+    margin: 10px;
+  }
+
+  .admin-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .section-title {
+    flex-direction: column;
+  }
+
+  .admin-header h1 {
+    font-size: 30px;
+  }
+
+  .signed-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .el-dialog {
+    margin-top: 5vh;
+    margin-bottom: 5vh;
+  }
+
+  .el-dialog__header,
+  .el-dialog__body,
+  .el-dialog__footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .el-form-item {
+    display: block;
+  }
+
+  .el-form-item__label {
+    width: auto !important;
+    justify-content: flex-start;
+    margin-bottom: 6px;
+  }
+
+  .el-form-item__content {
+    margin-left: 0 !important;
+  }
+}
+
+

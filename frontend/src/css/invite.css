@@ -1,0 +1,273 @@
+.invite-code-card {
+  display: grid;
+  justify-items: center;
+}
+
+.invite-code-card span {
+  justify-self: start;
+}
+
+.invite-code-card strong {
+  width: 100%;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+.invite-code-card button {
+  width: min(100%, 320px);
+}
+
+.invite-page {
+  position: relative;
+  display: grid;
+  gap: 18px;
+}
+
+.invite-back {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #3c4552;
+  font-size: 46px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.invite-hero,
+.invite-bind-card,
+.invite-rule-card,
+.invite-records {
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 90% 2%, rgba(255, 223, 212, 0.48), transparent 30%),
+    rgba(255, 250, 242, 0.82);
+  box-shadow: 0 20px 54px rgba(80, 62, 44, 0.1);
+}
+
+.invite-hero {
+  padding: 28px;
+}
+
+.invite-hero .home-pill {
+  margin-bottom: 18px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+
+.invite-hero h1,
+.invite-bind-card h2,
+.invite-rule-card h2,
+.invite-records h2 {
+  margin: 0;
+  color: #29251f;
+  line-height: 1.12;
+  font-weight: 900;
+}
+
+.invite-hero h1 {
+  margin-bottom: 12px;
+  font-size: 34px;
+}
+
+.invite-hero p,
+.invite-bind-card p,
+.invite-rule-card p {
+  margin: 0;
+  color: #756d62;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.invite-code-card {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  border-radius: 24px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.64);
+}
+
+.invite-code-card span,
+.invite-stats span,
+.invite-rule-card span {
+  color: #7b7165;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invite-code-card strong {
+  color: #29251f;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: 0.25em;
+}
+
+.invite-code-card button,
+.invite-bind-button.el-button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #2d2a24;
+  color: #fffaf2;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.invite-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.invite-stats article {
+  display: grid;
+  gap: 8px;
+  min-height: 116px;
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  border-radius: 24px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 32px rgba(80, 62, 44, 0.07);
+}
+
+.invite-stats strong {
+  color: #29251f;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.invite-rule-card strong {
+  color: #29251f;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.invite-stats .el-progress-bar__outer {
+  height: 8px !important;
+  border-radius: 999px;
+  background: rgba(119, 101, 80, 0.1);
+}
+
+.invite-stats .el-progress-bar__inner {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #23966f, #4da3ff);
+}
+
+.invite-bind-card,
+.invite-rule-card,
+.invite-records {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
+
+.invite-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: 10px;
+}
+
+.invite-input-row .el-input__wrapper {
+  border-radius: 999px;
+}
+
+.invite-rule-card div,
+.invite-records article,
+.invite-records article > div {
+  display: flex;
+  align-items: center;
+}
+
+.invite-rule-card div,
+.invite-records article {
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.invite-rule-card div {
+  flex-wrap: wrap;
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.invite-records article {
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.invite-records article > div {
+  gap: 10px;
+}
+
+.invite-records strong {
+  color: #29251f;
+}
+
+.invite-records span {
+  color: #82786c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.invite-records p {
+  margin: 0;
+  color: #0f8f77;
+  font-weight: 900;
+}
+
+@media (max-width: 860px)  {
+  .invite-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .invite-input-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 绑定成功弹窗 */
+.bind-success-dialog {
+  text-align: center;
+  padding: 12px 0 4px;
+}
+
+.bind-success-icon {
+  margin-bottom: 16px;
+  animation: bindPopIn 0.4s ease-out both;
+}
+
+@keyframes bindPopIn {
+  from { opacity: 0; transform: scale(0.5); }
+  50% { transform: scale(1.1); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.bind-success-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #29251f;
+}
+
+.bind-reward-text {
+  margin: 0 0 24px;
+  color: #0f8f77;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.bind-success-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}

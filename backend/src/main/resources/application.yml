@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: yunxi-one-backend
+  profiles:
+    active: mysql
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 30MB
+
+server:
+  # Bind to loopback by default so the application is only reachable through the local reverse proxy.
+  # Container deployments can explicitly set SERVER_ADDRESS=0.0.0.0 on a private network.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  # Let Tomcat resolve forwarded addresses only from trusted internal proxies.
+  forward-headers-strategy: native
+  connection-timeout: ${SERVER_CONNECTION_TIMEOUT:10s}
+  tomcat:
+    accept-count: ${SERVER_ACCEPT_COUNT:100}
+    max-connections: ${SERVER_MAX_CONNECTIONS:1000}
+    threads:
+      max: ${SERVER_MAX_THREADS:200}
+      min-spare: ${SERVER_MIN_SPARE_THREADS:10}
+
+app:
+  auth:
+    token-expire-seconds: 604800
+    admin-username: ${ADMIN_USERNAME:admin}
+    # Only used to bootstrap the first administrator. Existing credentials live in sys_user.
+    admin-password: ${ADMIN_PASSWORD:}
+  sms:
+    code-expire-seconds: 300
+    resend-interval-seconds: 60
+    daily-send-limit: 10
+    provider: ${SMS_PROVIDER:aliyun}
+  bind:
+    scene-expire-seconds: 300
+    poll-interval-seconds: 2
+  wechat-ilink:
+    base-url: ${WECHAT_ILINK_BASE_URL:https://ilinkai.weixin.qq.com}
+    bot-type: ${WECHAT_ILINK_BOT_TYPE:3}
+    app-id: ${WECHAT_ILINK_APP_ID:}
+    app-client-version: ${WECHAT_ILINK_APP_CLIENT_VERSION:132100}
+    bot-agent: ${WECHAT_ILINK_BOT_AGENT:YunxiOne/0.1.0}
+    proxy-host: ${WECHAT_ILINK_PROXY_HOST:127.0.0.1}
+    proxy-port: ${WECHAT_ILINK_PROXY_PORT:7897}
+    connect-timeout-seconds: ${WECHAT_ILINK_CONNECT_TIMEOUT_SECONDS:10}
+    request-timeout-seconds: ${WECHAT_ILINK_REQUEST_TIMEOUT_SECONDS:15}
+    long-poll-timeout-seconds: ${WECHAT_ILINK_LONG_POLL_TIMEOUT_SECONDS:35}
+    message-dedup-ttl-seconds: ${WECHAT_ILINK_MESSAGE_DEDUP_TTL_SECONDS:86400}
+  ai-model:
+    base-url: ${AI_MODEL_BASE_URL:https://api.xiaomimimo.com}
+    api-key: ${AI_MODEL_API_KEY:}
+    default-model: ${AI_MODEL_DEFAULT_MODEL:mimo-v2.5-pro}
+    embedding-model: ${AI_MODEL_EMBEDDING_MODEL:text-embedding-3-small}
+    connect-timeout-seconds: ${AI_MODEL_CONNECT_TIMEOUT_SECONDS:10}
+    read-timeout-seconds: ${AI_MODEL_READ_TIMEOUT_SECONDS:45}
+    circuit-open-seconds: ${AI_MODEL_CIRCUIT_OPEN_SECONDS:30}
+    max-prompt-chars: ${AI_MODEL_MAX_PROMPT_CHARS:20000}
+    max-context-turns: ${AI_MODEL_MAX_CONTEXT_TURNS:40}
+    context-expire-hours: ${AI_MODEL_CONTEXT_EXPIRE_HOURS:720}
+  active-message:
+    enabled: ${ACTIVE_MESSAGE_ENABLED:true}
+    scan-interval-seconds: ${ACTIVE_MESSAGE_SCAN_INTERVAL_SECONDS:60}
+    inactivity-minutes: ${ACTIVE_MESSAGE_INACTIVITY_MINUTES:360}
+    cooldown-minutes-min: ${ACTIVE_MESSAGE_COOLDOWN_MINUTES_MIN:300}
+    cooldown-minutes-max: ${ACTIVE_MESSAGE_COOLDOWN_MINUTES_MAX:420}
+  environment:
+    timezone: ${APP_TIMEZONE:Asia/Shanghai}
+  quota:
+    default-total: 20
+  role:
+    custom-role-enabled: true
+    public-role-review-required: true
+    max-custom-role-count-per-user: 20
+    max-character-config-length: 4000
+  cors:
+    # Local Vite origins are the safe default for the loopback-bound development server.
+    # Production deployments should override this with CORS_ALLOWED_ORIGINS.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174}
+  payment:
+    frontend-origin: ${PAYMENT_FRONTEND_ORIGIN:https://niuma.tech}
+  rate-limit:
+    ip-requests-per-minute: ${RATE_LIMIT_IP_PER_MINUTE:300}
+    user-requests-per-minute: ${RATE_LIMIT_USER_PER_MINUTE:480}
+    vip-requests-per-minute: ${RATE_LIMIT_VIP_PER_MINUTE:960}
+    public-requests-per-minute: ${RATE_LIMIT_PUBLIC_PER_MINUTE:60}
+    admin-user-list-per-minute: ${RATE_LIMIT_ADMIN_USER_LIST_PER_MINUTE:30}
+    admin-user-detail-per-minute: ${RATE_LIMIT_ADMIN_USER_DETAIL_PER_MINUTE:20}
+  admin-login:
+    max-fail-attempts: ${ADMIN_LOGIN_MAX_FAIL:5}
+    lock-minutes: ${ADMIN_LOGIN_LOCK_MINUTES:15}

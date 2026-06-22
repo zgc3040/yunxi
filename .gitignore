@@ -1,0 +1,43 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Backend
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/audit_media/
+
+# Runtime data and database exports
+runtime/
+sql/exports/
+dump.rdb
+
+# Deployment build output
+nginx/html/
+deploy/env
+deploy-staging/
+deploy-package*.tar.gz
+deploy-package*.zip
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+admin-frontend/node_modules/
+admin-frontend/dist/
+admin-frontend/dist-ssr/
+admin-frontend/*.local
+
+# Local tooling
+.tools/
+.openclaw-bind-bridge-state.json

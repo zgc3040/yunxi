@@ -1,0 +1,20 @@
+CREATE TABLE user_wechat_ilink_account (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  role_id BIGINT NOT NULL,
+  account_id VARCHAR(128) NOT NULL,
+  ilink_user_id VARCHAR(128) NULL,
+  bot_token VARCHAR(500) NOT NULL,
+  base_url VARCHAR(500) NULL,
+  qrcode_ticket VARCHAR(500) NULL,
+  bind_scene_id VARCHAR(128) NOT NULL,
+  status TINYINT NOT NULL DEFAULT 1,
+  bound_at DATETIME(3) NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_user_wechat_ilink_account_id (account_id),
+  KEY idx_user_wechat_ilink_user_id (user_id),
+  KEY idx_user_wechat_ilink_role_id (role_id),
+  KEY idx_user_wechat_ilink_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

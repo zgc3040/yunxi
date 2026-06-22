@@ -1,0 +1,390 @@
+:root {
+  --bg: #f4f0e8;
+  --panel: #fffaf2;
+  --panel-strong: #24342f;
+  --text: #23302c;
+  --muted: #66726d;
+  --line: rgba(35, 48, 44, 0.14);
+  --accent: #0f8f77;
+  --accent-strong: #096b5b;
+  --warm: #d97b46;
+  --shadow: 0 18px 50px rgba(32, 44, 39, 0.12);
+  font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(217, 123, 70, 0.2), transparent 28%),
+    linear-gradient(135deg, #f8f2e9 0%, #edf4ef 55%, #f7efe4 100%);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.app-page {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+.mobile-shell {
+  width: min(900px, calc(100% - 28px));
+  padding: 24px 0 112px;
+}
+
+.section-desc {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.agent-page {
+  display: grid;
+  gap: 24px;
+  margin-top: 0;
+}
+
+.agent-create-card {
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  border-radius: 34px;
+  padding: clamp(28px, 6vw, 52px);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 20px 54px rgba(80, 62, 44, 0.1);
+}
+
+.agent-create-card h2 {
+  margin: 0 0 26px;
+  color: #29251f;
+  font-size: clamp(36px, 6vw, 52px);
+  line-height: 1.1;
+  font-weight: 900;
+}
+
+.agent-intro,
+.agent-desc {
+  color: #766f66;
+  font-size: clamp(18px, 3vw, 27px);
+  line-height: 1.75;
+}
+
+.agent-intro {
+  margin: 0 0 34px;
+}
+
+.agent-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.agent-tags span {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: #f8e7e1;
+  color: #9b5b45;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.agent-desc {
+  margin: 0 0 28px;
+}
+
+.agent-info-list {
+  display: grid;
+  gap: 14px;
+}
+
+.agent-info-list article {
+  border: 1px solid rgba(35, 32, 27, 0.08);
+  border-radius: 22px;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.agent-info-list span,
+.agent-info-list strong {
+  display: block;
+}
+
+.agent-info-list span {
+  margin-bottom: 8px;
+  color: #8a8176;
+  font-size: 16px;
+}
+
+.agent-info-list strong {
+  color: #29251f;
+  font-size: clamp(18px, 3vw, 24px);
+  line-height: 1.55;
+}
+
+.agent-create-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 18px;
+  align-items: center;
+  margin-top: 28px;
+}
+
+.agent-preview-button,
+.agent-create-button {
+  border: 0;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.agent-preview-button {
+  min-height: 66px;
+  border-radius: 999px;
+  background: #f0ede3;
+  color: #4c463d;
+  font-size: 22px;
+}
+
+.agent-create-button {
+  width: 92px;
+  height: 92px;
+  border-radius: 999px;
+  background: #2c2923;
+  color: #fffaf1;
+  font-size: 24px;
+  writing-mode: vertical-rl;
+  letter-spacing: 4px;
+}
+
+.agent-gallery {
+  margin-top: 0;
+}
+
+.agent-template-card {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-height: 250px;
+  border: 1px solid rgba(93, 78, 60, 0.08);
+  border-radius: 30px;
+  padding: 30px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 250, 241, 0.78)),
+    #fffdf8;
+  box-shadow:
+    0 20px 50px rgba(80, 62, 44, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+.agent-template-card header {
+  display: grid;
+  gap: 16px;
+}
+
+.agent-template-card h3 {
+  margin: 0;
+  color: #29251f;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.agent-template-card p {
+  margin: 0;
+  color: #746c61;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.role-card-copy {
+  display: grid;
+  gap: 14px;
+}
+
+.role-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.role-title-row .role-badges {
+  padding-top: 2px;
+}
+
+.create-agent-card {
+  cursor: pointer;
+  align-content: space-between;
+  border-color: rgba(46, 42, 34, 0.08);
+  background:
+    radial-gradient(circle at 88% 12%, rgba(255, 221, 199, 0.45), transparent 34%),
+    linear-gradient(145deg, rgba(255, 250, 242, 0.98), rgba(246, 239, 229, 0.92)),
+    #fffaf2;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.create-agent-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(46, 42, 34, 0.18);
+  box-shadow: 0 18px 48px rgba(80, 62, 44, 0.12);
+}
+
+.create-agent-card > p,
+.create-agent-card > div p {
+  margin: 0;
+  color: #70695f;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.create-role-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  border: 0;
+  border-radius: 17px;
+  padding: 0 22px;
+  background: #2d2a24;
+  color: #fffaf2;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(45, 42, 36, 0.16);
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.create-role-action strong {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.create-role-action:hover,
+.create-role-action:focus {
+  transform: translateY(-1px);
+  background: #171512;
+  box-shadow: 0 18px 36px rgba(45, 42, 36, 0.2);
+}
+
+.role-category-switch {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 6px;
+  border: 1px solid rgba(91, 78, 62, 0.08);
+  border-radius: 18px;
+  background: rgba(255, 250, 242, 0.76);
+  box-shadow: 0 12px 30px rgba(80, 62, 44, 0.06);
+}
+
+.role-category-switch button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #6d6459;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.role-category-switch button:hover,
+.role-category-switch button:focus {
+  color: #29251f;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.role-category-switch button.active {
+  background: #2d2a24;
+  color: #fffaf2;
+  box-shadow: 0 12px 24px rgba(45, 42, 36, 0.16);
+}
+
+.role-empty-card {
+  grid-column: 1 / -1;
+  border: 1px dashed rgba(91, 78, 62, 0.16);
+  border-radius: 22px;
+  padding: 26px 20px;
+  background: rgba(255, 255, 255, 0.58);
+  color: #776e63;
+  text-align: center;
+}
+
+.role-empty-card strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #29251f;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.role-empty-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.dialog-close-icon {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #3f3a33;
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.agent-profile-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.agent-profile-grid article {
+  border: 1px solid rgba(35, 32, 27, 0.08);
+  border-radius: 18px;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.agent-profile-grid span,
+.agent-profile-grid strong {
+  display: block;
+}
+
+.agent-profile-grid span {
+  margin-bottom: 8px;
+  color: #8a8176;
+  font-size: 14px;
+}
+
+.agent-profile-grid strong {
+  color: #29251f;
+  font-size: 18px;
+  line-height: 1.55;
+}
+

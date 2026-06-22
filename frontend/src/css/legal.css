@@ -1,0 +1,41 @@
+.legal-page {
+  width: min(720px, calc(100% - 28px));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.legal-back-button {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #44546a;
+  cursor: pointer;
+  font-size: 26px;
+}
+
+.legal-card {
+  margin-top: 10px;
+  border-radius: 28px;
+  padding: 28px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 18px 46px rgba(92, 78, 62, 0.12);
+}
+
+.legal-card h1 {
+  margin: 0 0 18px;
+  color: #2d2923;
+  font-size: 32px;
+}
+
+.legal-content {
+  white-space: pre-wrap;
+  color: #5f5a52;
+  font-size: 16px;
+  line-height: 1.9;
+}

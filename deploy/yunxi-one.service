@@ -1,0 +1,18 @@
+[Unit]
+Description=YunxiOne Backend Service
+After=network.target redis.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/yunxi-one
+EnvironmentFile=/opt/yunxi-one/env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar yunxi-one-backend.jar --spring.profiles.active=mysql
+ExecStop=/bin/kill -SIGTERM $MAINPID
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,111 @@
+.el-dialog {
+  max-width: calc(100vw - 20px);
+}
+
+.el-dialog__body {
+  max-height: min(70vh, 680px);
+  overflow-y: auto;
+}
+
+.settings-nickname-dialog {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.settings-nickname-dialog .el-dialog__header {
+  display: none;
+}
+
+.settings-nickname-dialog .el-dialog__body {
+  padding: 28px 28px 28px;
+}
+
+.settings-phone-dialog {
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.settings-phone-dialog .el-dialog__header {
+  display: none;
+}
+
+.settings-phone-dialog .el-dialog__body {
+  padding: 28px 28px 28px;
+}
+
+.admin-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  background: #edf2ee;
+}
+
+.admin-sidebar {
+  padding: 24px;
+  background: #22332e;
+  color: #f9f4ea;
+}
+
+.admin-brand {
+  margin-bottom: 32px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.admin-sidebar nav {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-sidebar a {
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: rgba(249, 244, 234, 0.7);
+}
+
+.admin-sidebar a.active {
+  background: rgba(249, 244, 234, 0.1);
+  color: #fff;
+}
+
+.admin-content {
+  margin: 24px;
+  border-radius: 8px;
+  padding: 28px;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 40px;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fffdf7;
+}
+
+.metric-card span {
+  color: var(--muted);
+}
+
+.metric-card strong {
+  color: var(--accent-strong);
+  font-size: 26px;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--accent);
+  --el-button-border-color: var(--accent);
+  --el-button-hover-bg-color: var(--accent-strong);
+  --el-button-hover-border-color: var(--accent-strong);
+}
+

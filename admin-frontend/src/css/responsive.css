@@ -1,0 +1,79 @@
+@media (max-width: 860px) {
+  .login-page,
+  .admin-page,
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .login-page {
+    padding: 10px;
+  }
+
+  .login-copy h1 {
+    font-size: 38px;
+    line-height: 1.08;
+  }
+
+  .login-copy p {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .login-copy,
+  .login-card,
+  .admin-content {
+    padding: 22px;
+  }
+
+  .admin-sidebar {
+    position: relative;
+    height: auto;
+    max-height: none;
+    padding: 18px;
+  }
+
+  .admin-sidebar nav {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .admin-content {
+    margin: 10px;
+  }
+
+  .admin-header {
+    flex-direction: column;
+  }
+
+  .admin-actions {
+    flex-wrap: wrap;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-config-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .content-config-header,
+  .content-config-body {
+    padding: 18px;
+  }
+
+  .content-tabs .el-tabs__item {
+    padding-right: 18px;
+    font-size: 14px;
+  }
+
+  .table-header {
+    flex-direction: column;
+  }
+}

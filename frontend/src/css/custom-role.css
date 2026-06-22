@@ -1,0 +1,364 @@
+.custom-role-dialog .el-dialog {
+  overflow: hidden;
+  border-radius: 36px;
+  background: #fffaf3;
+  box-shadow: 0 24px 80px rgba(80, 62, 44, 0.18);
+}
+
+.custom-role-dialog .el-dialog__header {
+  padding: 0;
+  margin: 0;
+}
+
+.custom-role-dialog .el-dialog__body {
+  padding: 0 26px 18px;
+  background: linear-gradient(180deg, #fffaf3 0%, #fbf6ef 100%);
+}
+
+.custom-role-dialog .el-dialog__footer {
+  padding: 16px 26px 24px;
+  background: #fbf6ef;
+}
+
+.custom-role-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 30px 20px;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 225, 203, 0.62), transparent 34%),
+    linear-gradient(135deg, #fff5e7 0%, #f7f0e7 100%);
+}
+
+.custom-role-header h2 {
+  margin: 4px 0 8px;
+  color: #29251f;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.custom-role-header span {
+  color: #756d62;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.custom-role-form {
+  display: grid;
+  gap: 16px;
+}
+
+.custom-form-section {
+  display: grid;
+  gap: 14px;
+  border: 1px solid rgba(119, 101, 80, 0.12);
+  border-radius: 22px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.custom-form-section-title {
+  display: grid;
+  gap: 4px;
+}
+
+.custom-form-section-title strong {
+  color: #29251f;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.custom-form-section-title span {
+  color: #82786c;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.custom-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.custom-avatar-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.custom-avatar-preview {
+  flex-shrink: 0;
+}
+
+.custom-avatar-preview img {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(119, 101, 80, 0.1);
+  background: #edf4ef;
+  object-fit: cover;
+}
+
+.custom-avatar-hint {
+  color: #a09890;
+  font-size: 12px;
+}
+
+.custom-role-form .el-form-item {
+  margin-bottom: 0;
+}
+
+.custom-role-form .el-form-item__label {
+  margin-bottom: 7px;
+  color: #3a342d;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.custom-role-form .el-input__wrapper,
+.custom-role-form .el-textarea__inner {
+  border-radius: 15px;
+  box-shadow: 0 0 0 1px rgba(119, 101, 80, 0.13) inset;
+}
+
+.custom-role-form .el-input__wrapper {
+  min-height: 46px;
+}
+
+.custom-role-form .el-textarea__inner {
+  padding: 12px 14px;
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.publish-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.active-message-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.active-message-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.active-message-copy strong,
+.active-message-copy span {
+  display: block;
+}
+
+.active-message-copy strong {
+  color: #29251f;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.active-message-copy span {
+  color: #756d62;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.active-message-section .el-switch {
+  --el-switch-on-color: #df8f74;
+  --el-switch-off-color: #d8dce4;
+  flex: 0 0 auto;
+  height: 28px;
+}
+
+.active-message-section .el-switch__core {
+  width: 50px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(45, 42, 36, 0.08);
+}
+
+.active-message-section .el-switch__action {
+  width: 22px;
+  height: 22px;
+}
+
+.custom-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+@media (max-width: 860px)  {
+  .custom-role-dialog .el-dialog {
+    border-radius: 28px;
+  }
+
+  .custom-role-dialog .el-dialog__body {
+    padding: 0 12px 10px;
+    max-height: min(68vh, 640px);
+  }
+
+  .custom-role-dialog .el-dialog__footer {
+    padding: 10px 12px 14px;
+  }
+
+  .custom-role-header {
+    padding: 16px 14px 12px;
+  }
+
+  .custom-role-header h2 {
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+
+  .custom-role-header span {
+    font-size: 14px;
+  }
+
+  .custom-form-grid,
+  .publish-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .custom-form-section {
+    border-radius: 16px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .custom-form-section-title strong {
+    font-size: 17px;
+  }
+
+  .custom-form-section-title span {
+    font-size: 13px;
+  }
+
+  .custom-role-form .el-form-item__label {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  .custom-role-form .el-input__wrapper {
+    min-height: 40px;
+    border-radius: 12px;
+  }
+
+  .custom-role-form .el-textarea__inner {
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .active-message-section {
+    padding: 10px 12px;
+  }
+
+  .active-message-copy strong {
+    font-size: 16px;
+  }
+
+  .custom-dialog-footer {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+  }
+}
+
+/* ─── Delete confirm (ElMessageBox) ─── */
+.role-delete-confirm-box.el-message-box {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: #fffaf3;
+  box-shadow: 0 20px 60px rgba(80, 62, 44, 0.22);
+}
+
+.role-delete-confirm-box .el-message-box__header {
+  padding: 0 0 4px;
+}
+
+.role-delete-confirm-box .el-message-box__header .el-message-box__headerbtn {
+  display: none;
+}
+
+.role-delete-confirm-box .el-message-box__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #29251f;
+  line-height: 1.3;
+}
+
+.role-delete-confirm-box .el-message-box__content {
+  padding: 0;
+  margin: 0;
+  color: #4b4238;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.role-delete-confirm-box .el-message-box__btns {
+  padding: 14px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+}
+
+.role-delete-confirm-box .el-message-box__btns .el-button {
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.role-delete-confirm-box .el-button--default {
+  border: 1px solid rgba(119, 101, 80, 0.18) !important;
+  background: #fff !important;
+  color: #4b4238 !important;
+}
+
+.role-delete-confirm-box .el-button--default:hover {
+  border-color: rgba(119, 101, 80, 0.3) !important;
+  background: #f9f5f0 !important;
+}
+
+.role-delete-confirm-box .el-button--primary.role-delete-confirm-btn {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fffaf3;
+}
+
+.role-delete-confirm-box .el-button--primary.role-delete-confirm-btn:hover {
+  background: #c62828;
+  border-color: #c62828;
+}
+
+@media (max-width: 860px) {
+  .role-delete-confirm-box.el-message-box {
+    width: min(320px, 90vw) !important;
+    display: grid !important;
+    grid-template-columns: 1fr;
+  }
+
+  .role-delete-confirm-box .el-message-box__btns {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,65 @@
+.announcement-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(35, 48, 44, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.announcement-dialog {
+  display: grid;
+  width: min(100%, 360px);
+  max-height: min(72vh, 560px);
+  gap: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px;
+  background:
+    linear-gradient(145deg, rgba(255, 251, 244, 0.98), rgba(247, 240, 228, 0.94)),
+    var(--panel);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.announcement-dialog h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.announcement-time {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.announcement-dialog article {
+  overflow: auto;
+  white-space: pre-wrap;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.announcement-dialog button {
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fffaf2;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.announcement-dialog button:hover,
+.announcement-dialog button:focus {
+  background: var(--accent-strong);
+  outline: none;
+}

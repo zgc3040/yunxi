@@ -1,0 +1,1 @@
+UPDATE ai_role SET model_name = 'mimo-v2.5-pro' WHERE model_name LIKE 'gpt%';

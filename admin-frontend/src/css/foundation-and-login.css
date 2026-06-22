@@ -1,0 +1,119 @@
+:root {
+  --bg: #eef2ef;
+  --panel: #ffffff;
+  --ink: #1e2f2a;
+  --muted: #66746f;
+  --line: rgba(30, 47, 42, 0.12);
+  --sidebar: #20352f;
+  --accent: #0f806b;
+  --accent-deep: #096354;
+  --warning: #c7773d;
+  --shadow: 0 18px 42px rgba(28, 43, 38, 0.12);
+  font-family: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 28px;
+  align-items: stretch;
+  padding: 28px;
+  background:
+    linear-gradient(135deg, rgba(15, 128, 107, 0.12), transparent 36%),
+    linear-gradient(160deg, #eef2ef, #f8f4ec);
+}
+
+.login-copy,
+.login-card,
+.admin-content,
+.metric-card,
+.table-section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: var(--shadow);
+}
+
+.login-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(32px, 7vw, 84px);
+}
+
+.login-copy h1 {
+  max-width: 720px;
+  margin: 0 0 18px;
+  font-size: 72px;
+  line-height: 0.98;
+}
+
+.login-copy p {
+  max-width: 560px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.login-card {
+  align-self: center;
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+}
+
+.login-card h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--warning);
+  font-size: 13px;
+}
+

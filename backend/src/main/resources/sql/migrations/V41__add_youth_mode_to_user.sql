@@ -1,0 +1,1 @@
+ALTER TABLE sys_user ADD COLUMN youth_mode TINYINT NOT NULL DEFAULT 0 AFTER status;
