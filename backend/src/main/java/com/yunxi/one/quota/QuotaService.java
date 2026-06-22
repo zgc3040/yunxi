@@ -161,9 +161,9 @@ public class QuotaService {
                 long planQuota = membershipService.findPlanQuotaTokens(membershipPlanId);
                 if (planQuota > 0) {
                     UserQuota current = requireCurrentQuota(userId);
+                    int newRemaining = Math.max(0, (int) planQuota - current.getUsedQuota());
                     authStore.replaceQuota(userId, new UserQuota(userId,
-                            current.getTotalQuota() + (int) planQuota, current.getUsedQuota(),
-                            current.getRemainingQuota() + (int) planQuota));
+                            (int) planQuota, current.getUsedQuota(), newRemaining));
                 }
             }
         }
