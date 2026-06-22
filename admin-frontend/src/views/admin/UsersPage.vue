@@ -73,6 +73,7 @@ async function openEditDialog(row) {
     editForm.membershipEnabled = Boolean(detail.membershipStatus && detail.membershipStatus !== '非会员')
     editForm.membershipPlanId = detail.membershipPlanId || null
     editForm.membershipExpireAt = detail.membershipExpireAt ? formatExpireDateTime(detail.membershipExpireAt) : ''
+    selectedPlanQuota.value = detail.membershipPlanId ? Number((plans.value.find(p => p.id === detail.membershipPlanId))?.quotaTokens || 0) : 0
     quotaForm.delta = detail.remainingQuota || 0
     editDialogVisible.value = true
   } catch (error) {
@@ -80,19 +81,25 @@ async function openEditDialog(row) {
   }
 }
 
+const selectedPlanQuota = ref(0)
+
 function handlePlanChange(planId) {
   if (!planId) {
     editForm.membershipExpireAt = ''
+    selectedPlanQuota.value = 0
     return
   }
   const plan = plans.value.find((p) => p.id === planId)
-  if (plan && plan.validityDays) {
-    const expireDate = new Date()
-    expireDate.setDate(expireDate.getDate() + plan.validityDays)
-    const year = expireDate.getFullYear()
-    const month = String(expireDate.getMonth() + 1).padStart(2, '0')
-    const day = String(expireDate.getDate()).padStart(2, '0')
-    editForm.membershipExpireAt = `${year}-${month}-${day} 23:59:59`
+  if (plan) {
+    selectedPlanQuota.value = Number(plan.quotaTokens || 0)
+    if (plan.validityDays) {
+      const expireDate = new Date()
+      expireDate.setDate(expireDate.getDate() + plan.validityDays)
+      const year = expireDate.getFullYear()
+      const month = String(expireDate.getMonth() + 1).padStart(2, '0')
+      const day = String(expireDate.getDate()).padStart(2, '0')
+      editForm.membershipExpireAt = `${year}-${month}-${day} 23:59:59`
+    }
   }
 }
 
@@ -360,6 +367,11 @@ onMounted(async () => {
               value-format="YYYY-MM-DD HH:mm:ss"
               placeholder="选择到期时间"
             />
+          </el-form-item>
+          <el-form-item v-if="selectedPlanQuota > 0" label="套餐额度">
+            <el-tag type="success" effect="plain" size="large">
+              保存后自动叠加 {{ selectedPlanQuota.toLocaleString() }} Token 到用户额度
+            </el-tag>
           </el-form-item>
         </template>
       </el-form>

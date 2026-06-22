@@ -278,13 +278,53 @@ function planTypeTag(days) {
 
 const sortedPlans = computed(() => {
   return [...plans.value].sort((a, b) => {
-    // 月套餐 < 年套餐 < 永久
     const ta = a.validityDays === 0 ? 2 : (a.validityDays >= 300 ? 1 : 0)
     const tb = b.validityDays === 0 ? 2 : (b.validityDays >= 300 ? 1 : 0)
     if (ta !== tb) return ta - tb
     return Number(a.sortOrder || 0) - Number(b.sortOrder || 0)
   })
 })
+
+// 插入分组标题行，用于表格分组展示
+const groupedPlans = computed(() => {
+  const groups = [
+    { label: '月套餐', key: 'month', icon: '🟢', validityFn: (d) => d > 0 && d < 300 },
+    { label: '年套餐', key: 'year', icon: '🟡', validityFn: (d) => d >= 300 },
+    { label: '永久套餐', key: 'perm', icon: '🔴', validityFn: (d) => d === 0 },
+  ]
+  const result = []
+  for (const group of groups) {
+    const items = sortedPlans.value.filter(p => group.validityFn(Number(p.validityDays)))
+    if (items.length > 0) {
+      result.push({ _isGroup: true, id: '_group_' + group.key, _groupLabel: group.label, _groupKey: group.key, _count: items.length })
+      result.push(...items)
+    }
+  }
+  return result
+})
+
+function tableRowClassName({ row }) {
+  if (row._isGroup) return 'plan-group-row plan-group-' + row._groupKey
+  return 'plan-type-' + (Number(row.validityDays) === 0 ? 'perm' : (Number(row.validityDays) >= 300 ? 'year' : 'month'))
+}
+
+function isSelectable(row) {
+  return !row._isGroup
+}
+
+function onSelectionChange(rows) {
+  selectedRows.value = rows.filter(r => !r._isGroup)
+}
+
+function planSpanMethod({ row, column, rowIndex, columnIndex }) {
+  if (row._isGroup) {
+    // 合并整行为一个单元格（共 11 列：selection + 10 个数据列）
+    if (columnIndex === 0) {
+      return [1, 11]
+    }
+    return [0, 0]
+  }
+}
 
 onMounted(async () => {
   try {
@@ -416,15 +456,26 @@ onMounted(async () => {
       <div class="payment-config-body">
         <el-table
           v-loading="loading"
-          :data="sortedPlans"
+          :data="groupedPlans"
           row-key="id"
           border
           empty-text="暂无套餐"
-          :row-class-name="({ row }) => 'plan-type-' + (row.validityDays === 0 ? 'perm' : (row.validityDays >= 300 ? 'year' : 'month'))"
-          @selection-change="selectedRows = $event"
+          :row-class-name="tableRowClassName"
+          :selectable="isSelectable"
+          :span-method="planSpanMethod"
+          @selection-change="onSelectionChange"
         >
-          <el-table-column type="selection" width="46" />
-          <el-table-column prop="planName" label="套餐名称" min-width="140" />
+          <el-table-column type="selection" width="46" :selectable="isSelectable" />
+          <el-table-column prop="planName" label="套餐名称" min-width="140">
+            <template #default="{ row }">
+              <div v-if="row._isGroup" class="plan-group-header">
+                <span class="plan-group-dot" :class="'dot-' + row._groupKey"></span>
+                <span class="plan-group-label">{{ row._groupLabel }}</span>
+                <el-tag size="small" :type="row._groupKey === 'month' ? 'success' : (row._groupKey === 'year' ? 'warning' : 'danger')" effect="plain" round>{{ row._count }} 个套餐</el-tag>
+              </div>
+              <span v-else>{{ row.planName }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="类型" width="100">
             <template #default="{ row }">
               <el-tag :type="planTypeTag(row.validityDays)" size="small">{{ planTypeLabel(row.validityDays) }}</el-tag>
@@ -610,15 +661,52 @@ onMounted(async () => {
   column-gap: 16px;
 }
 
-:deep(.plan-type-month td) {
+:deep(.plan-type-month td:first-child) {
   border-left: 3px solid #67c23a;
 }
 
-:deep(.plan-type-year td) {
+:deep(.plan-type-year td:first-child) {
   border-left: 3px solid #e6a23c;
 }
 
-:deep(.plan-type-perm td) {
+:deep(.plan-type-perm td:first-child) {
   border-left: 3px solid #f56c6c;
+}
+
+/* 分组标题行 */
+:deep(.plan-group-row) {
+  background: #fafbfc !important;
+}
+
+:deep(.plan-group-row td) {
+  padding: 10px 16px !important;
+}
+
+:deep(.plan-group-row:hover > td) {
+  background: #f5f7fa !important;
+}
+
+.plan-group-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #303133;
+}
+
+.plan-group-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-month { background: #67c23a; }
+.dot-year { background: #e6a23c; }
+.dot-perm { background: #f56c6c; }
+
+.plan-group-label {
+  letter-spacing: 0.5px;
 }
 </style>

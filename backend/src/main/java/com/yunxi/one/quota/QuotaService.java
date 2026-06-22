@@ -156,6 +156,16 @@ public class QuotaService {
         UserAccount after = authStore.updateUserProfile(userId, cleanPhone, cleanNickname, status, OffsetDateTime.now());
         if (membershipEnabled != null) {
             membershipService.updateMembership(userId, membershipEnabled, membershipPlanId, membershipExpireAt);
+            // 选择套餐时，将套餐额度同步到 user_quota
+            if (membershipEnabled && membershipPlanId != null) {
+                long planQuota = membershipService.findPlanQuotaTokens(membershipPlanId);
+                if (planQuota > 0) {
+                    UserQuota current = requireCurrentQuota(userId);
+                    authStore.replaceQuota(userId, new UserQuota(userId,
+                            current.getTotalQuota() + (int) planQuota, current.getUsedQuota(),
+                            current.getRemainingQuota() + (int) planQuota));
+                }
+            }
         }
         MembershipService.MembershipInfo membership = membershipService.findMembershipInfo(userId);
         return new AdminUserQuotaView(after, requireCurrentQuota(userId), membership.status(), membership.expireAt(), membership.planId());

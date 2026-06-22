@@ -121,6 +121,15 @@ public class MembershipService {
         return count == null ? 0 : count;
     }
 
+    public long findPlanQuotaTokens(Long planId) {
+        if (planId == null) return 0;
+        Long quota = jdbcTemplate.query(
+                "SELECT quota_tokens FROM membership_plan WHERE id = ? AND is_deleted = 0 AND plan_type = 'MEMBER' LIMIT 1",
+                (rs, rowNum) -> rs.getLong("quota_tokens"), planId)
+                .stream().findFirst().orElse(0L);
+        return quota;
+    }
+
     private MembershipPlan findPlan(Long planId) {
         if (planId == null) {
             return new MembershipPlan("管理员会员", BigDecimal.ZERO, 0L);
