@@ -207,18 +207,19 @@ D:\yunxi_one\
 ## Flyway 迁移
 
 - 位置：`backend/src/main/resources/sql/migrations/`
-- 当前最新：**V66**
+- 当前最新：**V67**
 - 重要迁移：
   - V1：初始化表结构
   - V10-V11：套餐表和种子数据
   - V42-V47：表情包系统
   - V60：sticker_enabled 默认值改为 0
-  - V61：chat_memory、chat_conversation_log、chat_token_bill 表 + replyMaxChars=20
+  - V61：chat_memory、chat_conversation_log、chat_token_bill 表 + replyMaxChars 初始种子
   - V62：seed maxPromptChars=20000 和 maxContextTurns=40 到 platform_config
   - V63：membership_plan 加 context_turns 列
   - V64：会员额度到期追踪
   - V65：删除 membership_expire_at 冗余列
   - V66：重命名订阅套餐
+  - V67：replyMaxChars 默认值从 20 更新为 200
 
 ## 平台配置（platform_config 表）
 
@@ -228,7 +229,7 @@ D:\yunxi_one\
 |-----------|-----------|------|--------|
 | chat | maxPromptChars | 最大提示词字符数 | 20000 |
 | chat | maxContextTurns | 最大对话轮数 | 40 |
-| chat | replyMaxChars | 回复最大字符数 | 20 |
+| chat | replyMaxChars | 回复最大字符数 | 200 |
 | chat | globalPromptTemplate | 全局提示词模板 | - |
 | chat | guestAllowedFeatures | 未登录用户功能 | text |
 | membership | freeTrialQuota | 免费试用额度 | 20 |
@@ -272,6 +273,56 @@ python loadtest.py
 ```
 
 目标：`https://niuma.tech`，覆盖 30 个接口（15 公开 + 15 需认证）。
+
+## Git 提交规范
+
+### 远程仓库
+
+| 项目 | 值 |
+|------|-----|
+| 远程地址 | `git@github.com:zgc3040/yunxi.git` |
+| 默认分支 | `master` |
+| 用户名 | `zgc3040` |
+| 邮箱 | `zsb3040338722@gmail.com` |
+
+### 自动提交规则
+
+**每次完成重大代码修改后，必须自动提交并推送到远程仓库。** 具体包括：
+
+- 新增/修改 Flyway 迁移脚本
+- 修改核心业务逻辑（ChatService、PromptBuilder、MembershipService 等）
+- 前端重要页面修改（AdminHome、UsersPage、ChatMonitorPage 等）
+- 新增依赖（package.json / pom.xml 变更）
+- Bug 修复
+- 配置变更（application.yml、nginx、systemd 等）
+
+### 提交消息格式
+
+采用 [Conventional Commits](https://www.conventionalcommits.org/) 风格：
+
+```
+<type>: <简短描述>
+
+<可选的详细说明>
+```
+
+**type 类型：**
+
+| type | 说明 | 示例 |
+|------|------|------|
+| `feat` | 新功能 | `feat: 新增智能截断回复` |
+| `fix` | Bug 修复 | `fix: 修复会员套餐回显问题` |
+| `refactor` | 重构（不改功能） | `refactor: 拆分 ChatService` |
+| `chore` | 构建/工具/依赖变更 | `chore: 升级 echarts 到 v6` |
+| `docs` | 文档变更 | `docs: 更新 AGENTS.md` |
+| `style` | 样式调整 | `style: 优化监控页布局` |
+| `test` | 测试相关 | `test: 新增 ReplyFormatter 测试` |
+
+### 提交流程
+
+1. `git add -A` 暂存所有变更
+2. `git commit -m "type: 描述"` 提交
+3. `git push` 推送到远程
 
 ## 注意事项
 
