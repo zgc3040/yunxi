@@ -207,7 +207,7 @@ D:\yunxi_one\
 ## Flyway 迁移
 
 - 位置：`backend/src/main/resources/sql/migrations/`
-- 当前最新：**V68**
+- 当前最新：**V67**
 - 重要迁移：
   - V1：初始化表结构
   - V10-V11：套餐表和种子数据
@@ -220,7 +220,6 @@ D:\yunxi_one\
   - V65：删除 membership_expire_at 冗余列
   - V66：重命名订阅套餐
   - V67：replyMaxChars 默认值从 20 更新为 200
-  - V68：修复套餐标签数据丢失，保护 left_label/right_label 不被覆盖
 
 ## 平台配置（platform_config 表）
 

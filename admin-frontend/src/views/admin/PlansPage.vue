@@ -262,6 +262,30 @@ function formatAmount(amount) {
   return Number(amount || 0).toFixed(2)
 }
 
+function planTypeLabel(days) {
+  const d = Number(days)
+  if (d === 0) return '永久'
+  if (d >= 300) return '年套餐'
+  return '月套餐'
+}
+
+function planTypeTag(days) {
+  const d = Number(days)
+  if (d === 0) return 'danger'
+  if (d >= 300) return 'warning'
+  return 'success'
+}
+
+const sortedPlans = computed(() => {
+  return [...plans.value].sort((a, b) => {
+    // 月套餐 < 年套餐 < 永久
+    const ta = a.validityDays === 0 ? 2 : (a.validityDays >= 300 ? 1 : 0)
+    const tb = b.validityDays === 0 ? 2 : (b.validityDays >= 300 ? 1 : 0)
+    if (ta !== tb) return ta - tb
+    return Number(a.sortOrder || 0) - Number(b.sortOrder || 0)
+  })
+})
+
 onMounted(async () => {
   try {
     await loadTrialQuota()
@@ -392,14 +416,20 @@ onMounted(async () => {
       <div class="payment-config-body">
         <el-table
           v-loading="loading"
-          :data="plans"
+          :data="sortedPlans"
           row-key="id"
           border
           empty-text="暂无套餐"
+          :row-class-name="({ row }) => 'plan-type-' + (row.validityDays === 0 ? 'perm' : (row.validityDays >= 300 ? 'year' : 'month'))"
           @selection-change="selectedRows = $event"
         >
           <el-table-column type="selection" width="46" />
           <el-table-column prop="planName" label="套餐名称" min-width="140" />
+          <el-table-column label="类型" width="100">
+            <template #default="{ row }">
+              <el-tag :type="planTypeTag(row.validityDays)" size="small">{{ planTypeLabel(row.validityDays) }}</el-tag>
+            </template>
+          </el-table-column>
           <el-table-column prop="description" label="描述" min-width="190" show-overflow-tooltip />
           <el-table-column label="价格" width="96">
             <template #default="{ row }">{{ formatAmount(row.price) }}</template>
@@ -498,18 +528,9 @@ onMounted(async () => {
           <span style="color: #909399; font-size: 12px; white-space: nowrap">购买后叠加到用户现有额度，会员到期后重置为免费额度</span>
         </div>
       </el-form-item>
-      <div class="plan-form-grid">
-          <el-form-item label="左标签">
-            <el-input v-model="form.leftLabel" maxlength="20" placeholder="如：推荐、轻聊、省159" />
-          </el-form-item>
-          <el-form-item label="右标签">
-            <el-input v-model="form.rightLabel" maxlength="20" placeholder="如：月付、年付" />
-            <div style="color: #909399; font-size: 12px; margin-top: 2px">用户端按此值分组为月付/年付卡片</div>
-          </el-form-item>
-        </div>
-        <el-form-item label="描述">
-          <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" show-word-limit />
-        </el-form-item>
+      <el-form-item label="描述">
+        <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" show-word-limit />
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="dialogVisible = false">取消</el-button>
@@ -587,5 +608,17 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 16px;
+}
+
+:deep(.plan-type-month td) {
+  border-left: 3px solid #67c23a;
+}
+
+:deep(.plan-type-year td) {
+  border-left: 3px solid #e6a23c;
+}
+
+:deep(.plan-type-perm td) {
+  border-left: 3px solid #f56c6c;
 }
 </style>
