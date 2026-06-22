@@ -72,7 +72,7 @@ async function openEditDialog(row) {
     editForm.nickname = detail.nickname || ''
     editForm.membershipEnabled = Boolean(detail.membershipStatus && detail.membershipStatus !== '非会员')
     editForm.membershipPlanId = detail.membershipPlanId || null
-    editForm.membershipExpireAt = detail.membershipExpireAt ? formatDateTime(detail.membershipExpireAt) : ''
+    editForm.membershipExpireAt = detail.membershipExpireAt ? formatExpireDateTime(detail.membershipExpireAt) : ''
     quotaForm.delta = detail.remainingQuota || 0
     editDialogVisible.value = true
   } catch (error) {
@@ -221,6 +221,19 @@ function formatDateTime(value) {
 function formatMembershipExpire(row) {
   if (!row.membershipStatus || row.membershipStatus === '非会员') return '-'
   return row.membershipExpireAt ? formatDateTime(row.membershipExpireAt) : '永久'
+}
+
+function formatExpireDateTime(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hour = String(date.getHours()).padStart(2, '0')
+  const minute = String(date.getMinutes()).padStart(2, '0')
+  const second = String(date.getSeconds()).padStart(2, '0')
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`
 }
 
 onMounted(async () => {
