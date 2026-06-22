@@ -498,9 +498,18 @@ onMounted(async () => {
           <span style="color: #909399; font-size: 12px; white-space: nowrap">购买后叠加到用户现有额度，会员到期后重置为免费额度</span>
         </div>
       </el-form-item>
-      <el-form-item label="描述">
-        <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" show-word-limit />
-      </el-form-item>
+      <div class="plan-form-grid">
+          <el-form-item label="左标签">
+            <el-input v-model="form.leftLabel" maxlength="20" placeholder="如：推荐、轻聊、省159" />
+          </el-form-item>
+          <el-form-item label="右标签">
+            <el-input v-model="form.rightLabel" maxlength="20" placeholder="如：月付、年付" />
+            <div style="color: #909399; font-size: 12px; margin-top: 2px">用户端按此值分组为月付/年付卡片</div>
+          </el-form-item>
+        </div>
+        <el-form-item label="描述">
+          <el-input v-model="form.description" type="textarea" :rows="3" maxlength="500" show-word-limit />
+        </el-form-item>
     </el-form>
     <template #footer>
       <el-button @click="dialogVisible = false">取消</el-button>

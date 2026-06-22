@@ -4,6 +4,7 @@ import com.yunxi.one.common.api.BusinessException;
 import com.yunxi.one.common.model.PageQuery;
 import com.yunxi.one.common.model.PageResult;
 import static com.yunxi.one.common.util.StringUtils.cleanOrEmpty;
+import static com.yunxi.one.common.util.StringUtils.cleanOrNull;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -68,15 +69,17 @@ public class AdminPlanService {
     }
 
     public PlanView updatePlan(Long id, SavePlanRequest request) {
+        String leftLabel = cleanOrNull(request.getLeftLabel());
+        String rightLabel = cleanOrNull(request.getRightLabel());
         int updated = jdbcTemplate.update("""
                 UPDATE membership_plan
                 SET plan_type = ?, plan_name = ?, description = ?, price = ?, original_price = ?, validity_days = ?,
-                    quota_tokens = ?, left_label = ?, right_label = ?, sort_order = ?, enabled = ?, allowed_features = ?,
-                    context_turns = ?
+                    quota_tokens = ?, left_label = COALESCE(NULLIF(?, ''), left_label), right_label = COALESCE(NULLIF(?, ''), right_label),
+                    sort_order = ?, enabled = ?, allowed_features = ?, context_turns = ?
                 WHERE id = ? AND is_deleted = 0
                 """, cleanType(request.getPlanType()), cleanOrEmpty(request.getPlanName()), cleanOrEmpty(request.getDescription()),
                 request.getPrice(), request.getOriginalPrice(), intValue(request.getValidityDays(), 30),
-                longValue(request.getQuotaTokens()), cleanOrEmpty(request.getLeftLabel()), cleanOrEmpty(request.getRightLabel()),
+                longValue(request.getQuotaTokens()), leftLabel, rightLabel,
                 intValue(request.getSortOrder(), 0),
                 request.getEnabled() == null || request.getEnabled(),
                 cleanOrEmpty(request.getAllowedFeatures()), request.getContextTurns(), id);
