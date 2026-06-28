@@ -234,19 +234,28 @@ public class ActiveMessageScheduler {
     }
 
     private void sendActiveMessageBubbles(String botToken, String openid, String reply, Long userId) {
-        String cleanedReply = stickerService.extractAndSendStickers(botToken, openid, reply, null, userId);
-        if (cleanedReply.isBlank()) return;
-        List<String> bubbles = replyFormatter.splitBubbles(cleanedReply);
-        for (int index = 0; index < bubbles.size(); index++) {
-            wechatILinkClient.sendTextMessage(botToken, openid, bubbles.get(index));
-            if (index < bubbles.size() - 1) {
-                try {
-                    long delay = 1500L + (long) (Math.random() * 2000L);
-                    Thread.sleep(delay);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
+        List<StickerService.ReplySegment> segments = stickerService.parseSegments(reply);
+        if (segments.isEmpty()) return;
+        for (int i = 0; i < segments.size(); i++) {
+            StickerService.ReplySegment seg = segments.get(i);
+            if (seg.type() == StickerService.ReplySegment.Type.STICKER) {
+                stickerService.sendStickerQuietly(botToken, openid, seg.stickerName(), null, userId);
+            } else {
+                List<String> bubbles = replyFormatter.splitBubbles(seg.text());
+                for (int j = 0; j < bubbles.size(); j++) {
+                    wechatILinkClient.sendTextMessage(botToken, openid, bubbles.get(j));
+                    if (j < bubbles.size() - 1) sleepBetween();
                 }
             }
+            if (i < segments.size() - 1) sleepBetween();
+        }
+    }
+
+    private void sleepBetween() {
+        try {
+            Thread.sleep(1500L + (long) (Math.random() * 2000L));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 

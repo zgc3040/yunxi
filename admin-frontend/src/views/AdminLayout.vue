@@ -21,6 +21,7 @@ const menuGroups = [
       { name: 'admin.stickers', label: '表情包管理', icon: 'sticker' },
       { name: 'admin.announcements', label: '公告管理', icon: 'megaphone' },
       { name: 'admin.contentAudit', label: '内容审核', icon: 'shield' },
+      { name: 'admin.activeMessageConfig', label: '主动消息配置', icon: 'bell' },
     ],
   },
   {
@@ -31,7 +32,6 @@ const menuGroups = [
       { name: 'admin.roles', label: '角色管理', icon: 'users' },
       { name: 'admin.mailConfig', label: '邮件配置', icon: 'mail' },
       { name: 'admin.smsConfig', label: '短信配置', icon: 'phone' },
-      { name: 'admin.activeMessageConfig', label: '主动消息配置', icon: 'bell' },
     ],
   },
   {
@@ -55,6 +55,7 @@ const menuGroups = [
     title: '运行监控',
     items: [
       { name: 'admin.chatMonitor', label: '实时监控', icon: 'monitor' },
+      { name: 'admin.ipBans', label: 'IP 封禁管理', icon: 'ban' },
     ],
   },
   {
@@ -89,6 +90,7 @@ const iconPaths = {
   error: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01',
   dashboard: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
   lock: 'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M8 11V7a4 4 0 0 1 8 0v4 M12 15v3',
+  ban: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z M4.93 4.93l14.14 14.14',
 }
 
 function groupForRoute(routeName) {

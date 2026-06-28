@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YunxiOne - 个人中心</title>
+    <style id="theme-vars">
+/* YunxiOne Design Preview — Warm & Friendly Brand CSS */
+
+:root {
+  /* ── Brand Prefix: yx ── */
+
+  /* ── Color System ── */
+  --yx-primary: #E8734A;
+  --yx-primary-hover: #D4612E;
+  --yx-primary-light: #FFF0EB;
+  --yx-primary-50: #FFF5F1;
+  --yx-primary-100: #FFE8DF;
+  --yx-primary-200: #FFD0BF;
+  --yx-primary-300: #FFB199;
+  --yx-primary-400: #FF8B6A;
+  --yx-primary-500: #E8734A;
+  --yx-primary-600: #D4612E;
+  --yx-primary-700: #B04A1F;
+  --yx-primary-800: #8C3A18;
+  --yx-primary-900: #6B2D13;
+
+  --yx-background: #FFFBF9;
+  --yx-surface: #FFFFFF;
+  --yx-surface-elevated: #FFFFFF;
+  --yx-surface-dim: #F8F4F1;
+
+  --yx-text-primary: #2D1F14;
+  --yx-text-secondary: #6B5B50;
+  --yx-text-tertiary: #9C8E83;
+  --yx-text-inverse: #FFFFFF;
+  --yx-text-link: #E8734A;
+
+  --yx-border: #E8DFD8;
+  --yx-border-light: #F0EAE4;
+  --yx-divider: #EDE7E2;
+
+  /* ── State Colors ── */
+  --state-success: #3DA66D;
+  --state-warning: #E5A832;
+  --state-error: #D94F4F;
+  --state-info: #5B8EC9;
+
+  /* ── Typography ── */
+  --yx-font-sans: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --yx-font-display: 'Inter', 'Noto Sans SC', sans-serif;
+
+  --yx-text-xs: 0.75rem;
+  --yx-text-sm: 0.875rem;
+  --yx-text-base: 1rem;
+  --yx-text-lg: 1.125rem;
+  --yx-text-xl: 1.25rem;
+  --yx-text-2xl: 1.5rem;
+  --yx-text-3xl: 1.875rem;
+  --yx-text-4xl: 2.25rem;
+  --yx-text-5xl: 3rem;
+
+  --yx-leading-tight: 1.25;
+  --yx-leading-normal: 1.5;
+  --yx-leading-relaxed: 1.625;
+
+  --yx-weight-normal: 400;
+  --yx-weight-medium: 500;
+  --yx-weight-semibold: 600;
+  --yx-weight-bold: 700;
+
+  /* ── Spacing ── */
+  --yx-space-1: 0.25rem;
+  --yx-space-2: 0.5rem;
+  --yx-space-3: 0.75rem;
+  --yx-space-4: 1rem;
+  --yx-space-5: 1.25rem;
+  --yx-space-6: 1.5rem;
+  --yx-space-8: 2rem;
+  --yx-space-10: 2.5rem;
+  --yx-space-12: 3rem;
+  --yx-space-16: 4rem;
+  --yx-space-20: 5rem;
+  --yx-space-24: 6rem;
+
+  /* ── Radius ── */
+  --yx-radius-sm: 4px;
+  --yx-radius-md: 8px;
+  --yx-radius-lg: 12px;
+  --yx-radius-xl: 16px;
+  --yx-radius-full: 9999px;
+
+  /* ── Shadows ── */
+  --yx-shadow-sm: 0 1px 2px rgba(45, 31, 20, 0.04);
+  --yx-shadow-md: 0 2px 8px rgba(45, 31, 20, 0.05);
+  --yx-shadow-lg: 0 4px 16px rgba(45, 31, 20, 0.05);
+  --yx-shadow-xl: 0 8px 32px rgba(45, 31, 20, 0.05);
+  --yx-shadow-float: 0 12px 40px rgba(45, 31, 20, 0.08);
+
+  /* ── Transitions ── */
+  --yx-transition-fast: 150ms ease;
+  --yx-transition-base: 250ms ease;
+  --yx-transition-slow: 350ms ease;
+}
+
+/* Dark mode */
+.dark {
+  --yx-background: #1A1410;
+  --yx-surface: #241E18;
+  --yx-surface-elevated: #2E2720;
+  --yx-surface-dim: #1E1812;
+
+  --yx-text-primary: #F5EDE6;
+  --yx-text-secondary: #B5A89E;
+  --yx-text-tertiary: #8A7E74;
+
+  --yx-border: #3D342C;
+  --yx-border-light: #332B24;
+  --yx-divider: #3A322B;
+
+  --yx-primary-light: #2E2018;
+  --yx-primary-50: #241C14;
+
+  --yx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --yx-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --yx-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --yx-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --yx-shadow-float: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--yx-background);
+    --color-primary: var(--yx-primary);
+    --color-border: var(--yx-border);
+  }
+  @layer base {
+    body { background: var(--yx-background); color: var(--yx-text-primary); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body data-active-nav="profile">
+
+<!-- ═══════════════════════════════════════════════════════════
+     HEADER / NAVIGATION
+     ═══════════════════════════════════════════════════════════ -->
+<header class="fixed top-0 left-0 right-0 z-50" style="background-color: var(--yx-background); border-bottom: 1px solid var(--yx-border-light);">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2 no-underline" style="color: var(--yx-text-primary);">
+        <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="8" fill="var(--yx-primary)"/>
+          <path d="M8 10C8 8.89543 8.89543 8 10 8H18C19.1046 8 20 8.89543 20 10V16C20 17.1046 19.1046 18 18 18H12L9 21V18H10C8.89543 18 8 17.1046 8 16V10Z" fill="white"/>
+          <circle cx="12" cy="13" r="1.2" fill="var(--yx-primary)"/>
+          <circle cx="16" cy="13" r="1.2" fill="var(--yx-primary)"/>
+        </svg>
+        <span class="text-lg font-bold tracking-tight" style="font-family: var(--yx-font-display);">YunxiOne</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <div class="hidden md:flex items-center gap-1">
+        <a href="#" data-nav-key="home" data-dom-id="nav-home"
+           class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          首页
+        </a>
+        <a href="#" data-nav-key="roles" data-dom-id="nav-roles"
+           class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          角色广场
+        </a>
+        <a href="#" data-nav-key="subscribe" data-dom-id="nav-subscribe"
+           class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          订阅套餐
+        </a>
+        <a href="#" data-nav-key="profile"
+           class="nav-link px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          个人中心
+        </a>
+      </div>
+
+      <!-- CTA Button + Mobile Menu -->
+      <div class="flex items-center gap-3">
+        <a href="#"
+           class="hidden sm:inline-flex items-center px-5 py-2 rounded-full text-sm font-semibold text-white no-underline transition-all duration-200 hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
+           style="background-color: var(--yx-primary); font-family: var(--yx-font-sans);"
+           onmouseover="this.style.backgroundColor='var(--yx-primary-hover)'"
+           onmouseout="this.style.backgroundColor='var(--yx-primary)'">
+          开始聊天
+        </a>
+
+        <!-- Mobile hamburger -->
+        <button class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-200"
+                style="color: var(--yx-text-primary);"
+                id="mobileMenuBtn"
+                aria-label="打开菜单">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Dropdown -->
+    <div class="md:hidden hidden pb-4" id="mobileMenu">
+      <div class="flex flex-col gap-1 pt-2" style="border-top: 1px solid var(--yx-border-light);">
+        <a href="#" data-nav-key="home" data-dom-id="nav-home"
+           class="nav-link px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          首页
+        </a>
+        <a href="#" data-nav-key="roles" data-dom-id="nav-roles"
+           class="nav-link px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          角色广场
+        </a>
+        <a href="#" data-nav-key="subscribe" data-dom-id="nav-subscribe"
+           class="nav-link px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          订阅套餐
+        </a>
+        <a href="#" data-nav-key="profile"
+           class="nav-link px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200 no-underline"
+           style="color: var(--yx-text-secondary); font-family: var(--yx-font-sans);">
+          个人中心
+        </a>
+        <a href="#"
+           class="flex items-center justify-center mt-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white no-underline transition-all duration-200"
+           style="background-color: var(--yx-primary); font-family: var(--yx-font-sans);">
+          开始聊天
+        </a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BODY WRAPPER — page content goes here
+     ═══════════════════════════════════════════════════════════ -->
+<div id="app" class="min-h-screen pt-16" style="background-color: var(--yx-background);">
+
+  <!-- Mobile Profile Page Content -->
+  <div class="profile-page">
+
+    <!-- ═══ 1. User Info Card ═══ -->
+    <div class="user-card">
+      <!-- Edit profile button (top-right) -->
+      <button class="absolute top-12 right-4 w-8 h-8 rounded-full flex items-center justify-center z-10"
+              style="background: rgba(255,255,255,0.25); color: #fff;"
+              aria-label="编辑资料">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+        </svg>
+      </button>
+
+      <!-- Centered user info -->
+      <div class="relative z-10 flex flex-col items-center text-center">
+        <!-- Avatar circle 72px -->
+        <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center text-white text-2xl font-bold mb-3"
+             style="background: rgba(255,255,255,0.3); box-shadow: 0 4px 16px rgba(0,0,0,0.15); font-family: var(--yx-font-display);">
+          Y
+        </div>
+
+        <!-- Username -->
+        <h2 class="text-lg font-bold text-white" style="font-family: var(--yx-font-display);">用户昵称</h2>
+
+        <!-- Member badge pill -->
+        <div class="mt-2">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold text-white"
+                style="background: rgba(255,255,255,0.25); font-family: var(--yx-font-sans);">
+            <svg class="w-3.5 h-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+            </svg>
+            畅聊会员
+          </span>
+        </div>
+
+        <!-- Expiry -->
+        <p class="mt-2 text-xs text-white opacity-80" style="font-family: var(--yx-font-sans);">有效期至 2026-08-15</p>
+      </div>
+    </div>
+
+    <!-- ═══ 2. Quota Stats Row ═══ -->
+    <div class="quota-row">
+      <!-- 剩余额度 -->
+      <div class="quota-item">
+        <div class="text-xs mb-1" style="color: var(--yx-text-tertiary); font-family: var(--yx-font-sans);">剩余额度</div>
+        <div class="text-base font-bold" style="color: var(--yx-text-primary); font-family: var(--yx-font-display);">12,580</div>
+        <div class="w-full h-1.5 rounded-full mt-2 overflow-hidden" style="background-color: var(--yx-primary-50);">
+          <div class="h-full rounded-full" style="width: 63%; background: linear-gradient(90deg, var(--yx-primary), var(--yx-primary-400));"></div>
+        </div>
+      </div>
+      <!-- 本月消息 -->
+      <div class="quota-item">
+        <div class="text-xs mb-1" style="color: var(--yx-text-tertiary); font-family: var(--yx-font-sans);">本月消息</div>
+        <div class="text-base font-bold" style="color: var(--yx-text-primary); font-family: var(--yx-font-display);">342<span class="text-xs font-normal ml-0.5" style="color: var(--yx-text-tertiary);">条</span></div>
+      </div>
+      <!-- 对话角色 -->
+      <div class="quota-item">
+        <div class="text-xs mb-1" style="color: var(--yx-text-tertiary); font-family: var(--yx-font-sans);">对话角色</div>
+        <div class="text-base font-bold" style="color: var(--yx-text-primary); font-family: var(--yx-font-display);">5<span class="text-xs font-normal ml-0.5" style="color: var(--yx-text-tertiary);">个</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ 3. Menu List ═══ -->
+
+    <!-- Section: 聊天相关 -->
+    <div class="menu-section">
+      <!-- 我的对话 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+        </div>
+        <span class="menu-label">我的对话</span>
+        <div class="menu-right">
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 我的角色 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+          </svg>
+        </div>
+        <span class="menu-label">我的角色</span>
+        <div class="menu-right">
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 表情包 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z"/>
+          </svg>
+        </div>
+        <span class="menu-label">表情包</span>
+        <div class="menu-right">
+          <span class="menu-badge">已收藏12个</span>
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- Section: 账户管理 -->
+    <div class="menu-section">
+      <!-- 订阅管理 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+          </svg>
+        </div>
+        <span class="menu-label">订阅管理</span>
+        <div class="menu-right">
+          <span class="menu-badge-coral">畅聊会员 · 续费中</span>
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 邀请好友 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+          </svg>
+        </div>
+        <span class="menu-label">邀请好友</span>
+        <div class="menu-right">
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 账户安全 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+          </svg>
+        </div>
+        <span class="menu-label">账户安全</span>
+        <div class="menu-right">
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- Section: 其他 -->
+    <div class="menu-section">
+      <!-- 帮助中心 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+          </svg>
+        </div>
+        <span class="menu-label">帮助中心</span>
+        <div class="menu-right">
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 关于我们 -->
+      <a href="#" class="menu-item">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+          </svg>
+        </div>
+        <span class="menu-label">关于我们</span>
+        <div class="menu-right">
+          <svg class="menu-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- 退出登录 -->
+      <a href="#" class="menu-item logout">
+        <div class="menu-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+          </svg>
+        </div>
+        <span class="menu-label">退出登录</span>
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BOTTOM TAB BAR (Mobile)
+     ═══════════════════════════════════════════════════════════ -->
+<div class="bottom-tab-bar">
+  <!-- 首页 -->
+  <a href="#" class="tab-item" data-dom-id="nav-home">
+    <svg class="tab-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+    </svg>
+    <span class="tab-label">首页</span>
+  </a>
+  <!-- 角色 -->
+  <a href="#" class="tab-item" data-dom-id="nav-roles">
+    <svg class="tab-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+    </svg>
+    <span class="tab-label">角色</span>
+  </a>
+  <!-- 订阅 -->
+  <a href="#" class="tab-item" data-dom-id="nav-subscribe">
+    <svg class="tab-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+    </svg>
+    <span class="tab-label">订阅</span>
+  </a>
+  <!-- 我的 (active) -->
+  <a href="#" class="tab-item active">
+    <svg class="tab-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+    </svg>
+    <span class="tab-label">我的</span>
+  </a>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════════════════════ -->
+<footer style="background-color: var(--yx-surface-dim); border-top: 1px solid var(--yx-border-light);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="8" fill="var(--yx-primary)"/>
+          <path d="M8 10C8 8.89543 8.89543 8 10 8H18C19.1046 8 20 8.89543 20 10V16C20 17.1046 19.1046 18 18 18H12L9 21V18H10C8.89543 18 8 17.1046 8 16V10Z" fill="white"/>
+          <circle cx="12" cy="13" r="1.2" fill="var(--yx-primary)"/>
+          <circle cx="16" cy="13" r="1.2" fill="var(--yx-primary)"/>
+        </svg>
+        <span class="text-sm font-semibold" style="color: var(--yx-text-primary); font-family: var(--yx-font-display);">YunxiOne</span>
+      </div>
+      <p class="text-sm" style="color: var(--yx-text-tertiary); font-family: var(--yx-font-sans);">
+        &copy; 2026 YunxiOne. All rights reserved.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     INLINE SCRIPTS — mobile menu toggle + nav active state
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  // Mobile menu toggle
+  var menuBtn = document.getElementById('mobileMenuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function() {
+      mobileMenu.classList.toggle('hidden');
+    });
+  }
+
+  // Set active nav item based on data-active-nav attribute on <body>
+  var activeKey = document.body.getAttribute('data-active-nav') || 'home';
+  var navLinks = document.querySelectorAll('.nav-link[data-nav-key]');
+  navLinks.forEach(function(link) {
+    if (link.getAttribute('data-nav-key') === activeKey) {
+      link.style.color = 'var(--yx-primary)';
+      link.style.backgroundColor = 'var(--yx-primary-light)';
+      link.style.fontWeight = '600';
+    }
+  });
+})();
+</script>
+
+
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+
+      /* Mobile-first profile page styles */
+      .profile-page {
+        padding-bottom: 80px;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .user-card {
+        background: linear-gradient(135deg, #E8734A 0%, #FF9B7A 50%, #FFD0BF 100%);
+        border-radius: 0 0 24px 24px;
+        padding: 40px 20px 28px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .user-card::before {
+        content: '';
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.15);
+      }
+
+      .user-card::after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: -20px;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+      }
+
+      .quota-row {
+        display: flex;
+        gap: 8px;
+        margin: -16px 16px 12px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .quota-item {
+        flex: 1;
+        background: #fff;
+        border-radius: 12px;
+        padding: 12px 8px;
+        text-align: center;
+        border: 1px solid var(--yx-border-light);
+        box-shadow: var(--yx-shadow-sm);
+      }
+
+      .menu-section {
+        margin: 0 16px 12px;
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--yx-border-light);
+        box-shadow: var(--yx-shadow-sm);
+      }
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        height: 48px;
+        padding: 0 16px;
+        text-decoration: none;
+        transition: background-color var(--yx-transition-fast);
+        position: relative;
+      }
+
+      .menu-item:active {
+        background-color: var(--yx-primary-50);
+      }
+
+      .menu-item:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 52px;
+        right: 16px;
+        height: 1px;
+        background-color: var(--yx-border-light);
+      }
+
+      .menu-item .menu-icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-right: 12px;
+        color: var(--yx-primary);
+      }
+
+      .menu-item .menu-label {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--yx-text-primary);
+        font-family: var(--yx-font-sans);
+      }
+
+      .menu-item .menu-right {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+        margin-left: 8px;
+      }
+
+      .menu-item .menu-badge {
+        font-size: 12px;
+        color: var(--yx-text-tertiary);
+        font-family: var(--yx-font-sans);
+      }
+
+      .menu-item .menu-badge-coral {
+        font-size: 12px;
+        color: var(--yx-primary);
+        background: var(--yx-primary-50);
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-family: var(--yx-font-sans);
+      }
+
+      .menu-item .menu-arrow {
+        width: 16px;
+        height: 16px;
+        color: var(--yx-text-tertiary);
+      }
+
+      .menu-item.logout .menu-label {
+        color: var(--state-error);
+      }
+
+      .menu-item.logout .menu-icon {
+        color: var(--state-error);
+      }
+
+      /* Bottom Tab Bar */
+      .bottom-tab-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        background: #fff;
+        border-top: 1px solid var(--yx-border-light);
+        display: flex;
+        align-items: stretch;
+        height: 56px;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-shadow: 0 -2px 10px rgba(45, 31, 20, 0.04);
+      }
+
+      .tab-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        text-decoration: none;
+        transition: color var(--yx-transition-fast);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .tab-item .tab-icon {
+        width: 22px;
+        height: 22px;
+        color: var(--yx-text-tertiary);
+        transition: color var(--yx-transition-fast);
+      }
+
+      .tab-item .tab-label {
+        font-size: 10px;
+        font-family: var(--yx-font-sans);
+        color: var(--yx-text-tertiary);
+        transition: color var(--yx-transition-fast);
+      }
+
+      .tab-item.active .tab-icon {
+        color: var(--yx-primary);
+      }
+
+      .tab-item.active .tab-label {
+        color: var(--yx-primary);
+        font-weight: 600;
+      }
+    </style>
+</body>
+</html>

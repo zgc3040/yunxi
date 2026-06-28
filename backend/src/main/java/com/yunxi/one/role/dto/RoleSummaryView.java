@@ -13,20 +13,27 @@ public class RoleSummaryView {
     private final String description;
     private final List<String> tags;
     private final boolean ownedByCurrentUser;
+    private final String bindStatus; // "ACTIVE", "INACTIVE", or null
 
     public RoleSummaryView(String roleKey, String name, String avatarUrl, String description,
-                           List<String> tags, boolean ownedByCurrentUser) {
+                           List<String> tags, boolean ownedByCurrentUser, String bindStatus) {
         this.roleKey = roleKey;
         this.name = name;
         this.avatarUrl = avatarUrl;
         this.description = description;
         this.tags = tags;
         this.ownedByCurrentUser = ownedByCurrentUser;
+        this.bindStatus = bindStatus;
     }
 
     public static RoleSummaryView from(AiRole role, Long currentUserId) {
         return new RoleSummaryView(role.getPublicId(), role.getName(), role.getAvatarUrl(), role.getDescription(),
-                splitTags(role.getTags()), currentUserId != null && currentUserId.equals(role.getCreatorUserId()));
+                splitTags(role.getTags()), currentUserId != null && currentUserId.equals(role.getCreatorUserId()), null);
+    }
+
+    public static RoleSummaryView from(AiRole role, Long currentUserId, String bindStatus) {
+        return new RoleSummaryView(role.getPublicId(), role.getName(), role.getAvatarUrl(), role.getDescription(),
+                splitTags(role.getTags()), currentUserId != null && currentUserId.equals(role.getCreatorUserId()), bindStatus);
     }
 
     public static RoleSummaryView from(AiRole role) {
@@ -65,6 +72,10 @@ public class RoleSummaryView {
 
     public boolean isOwnedByCurrentUser() {
         return ownedByCurrentUser;
+    }
+
+    public String getBindStatus() {
+        return bindStatus;
     }
 
 }

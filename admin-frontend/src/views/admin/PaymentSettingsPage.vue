@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { fetchPlatformConfigs, savePlatformConfigs } from '../../api/adminPlatform'
 import { resolveApiError } from '../../api/http'
@@ -24,11 +24,28 @@ const form = reactive({
   alipaySellerId: '',
 })
 
+const secretFields = new Set(['wxpayPrivateKey', 'wxpayApiV3Key', 'alipayPrivateKey', 'alipayAlipayPublicKey'])
+const configuredSecrets = ref(new Set())
+
+const wechatConfigured = computed(() =>
+  ['wxpayAppId', 'wxpayMchId', 'wxpayMerchantSerialNumber'].every(k => form[k]?.trim())
+  && (configuredSecrets.value.has('wxpayPrivateKey') || form.wxpayPrivateKey?.trim())
+  && (configuredSecrets.value.has('wxpayApiV3Key') || form.wxpayApiV3Key?.trim())
+)
+const alipayConfigured = computed(() =>
+  ['alipayAppId'].every(k => form[k]?.trim())
+  && (configuredSecrets.value.has('alipayPrivateKey') || form.alipayPrivateKey?.trim())
+  && (configuredSecrets.value.has('alipayAlipayPublicKey') || form.alipayAlipayPublicKey?.trim())
+)
+
 async function loadConfig() {
   loading.value = true
   try {
     const response = await fetchPlatformConfigs('payment')
     for (const item of response.data) {
+      if (secretFields.has(item.configKey) && item.configured) {
+        configuredSecrets.value.add(item.configKey)
+      }
       if (Object.hasOwn(form, item.configKey)) form[item.configKey] = item.configValue || ''
     }
     form.wxpayAppId ||= response.data.find(item => item.configKey === 'wechatAppId')?.configValue || ''
@@ -90,6 +107,19 @@ onMounted(loadConfig)
       <el-button type="primary" :loading="loading" @click="saveConfig">保存配置</el-button>
     </div>
 
+    <div style="margin-bottom: 12px; padding: 12px 16px; background: #f0f9eb; border-radius: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <span style="color: #606266; font-weight: 500; white-space: nowrap">配置状态：</span>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="color: #606266; white-space: nowrap">微信支付</span>
+        <el-tag :type="wechatConfigured ? 'success' : 'warning'" size="small">{{ wechatConfigured ? '已配置' : '未配置' }}</el-tag>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="color: #606266; white-space: nowrap">支付宝</span>
+        <el-tag :type="alipayConfigured ? 'success' : 'warning'" size="small">{{ alipayConfigured ? '已配置' : '未配置' }}</el-tag>
+      </div>
+      <span style="color: #909399; font-size: 12px">请确保所有必填项已填写，否则对应支付渠道将不可用</span>
+    </div>
+
     <el-tabs class="payment-tabs">
       <el-tab-pane label="微信支付">
         <div class="payment-config-card">
@@ -124,11 +154,11 @@ onMounted(loadConfig)
                 <el-form-item label="AppID"><el-input v-model="form.wxpayAppId" placeholder="wx..." /></el-form-item>
                 <el-form-item label="商户号"><el-input v-model="form.wxpayMchId" placeholder="商户号" /></el-form-item>
                 <el-form-item label="证书序列号"><el-input v-model="form.wxpayMerchantSerialNumber" placeholder="商户 API 证书序列号" /></el-form-item>
-                <el-form-item label="API v3 密钥"><el-input v-model="form.wxpayApiV3Key" type="password" show-password placeholder="32 位 API v3 密钥；留空表示不修改" /></el-form-item>
+                <el-form-item label="API v3 密钥"><el-input v-model="form.wxpayApiV3Key" type="password" show-password :placeholder="configuredSecrets.has('wxpayApiV3Key') ? '已配置，留空不修改' : '32 位 API v3 密钥'" /></el-form-item>
                 <el-form-item label="回调地址"><el-input v-model="form.wxpayNotifyUrl" placeholder="https://your-domain.com/api/payment/wxpay/notify" /></el-form-item>
               </div>
               <div class="payment-form-grid payment-form-grid-full">
-                <el-form-item label="商户私钥"><el-input v-model="form.wxpayPrivateKey" type="textarea" :rows="5" placeholder="PEM 格式商户 API 私钥；留空表示不修改" /></el-form-item>
+                <el-form-item label="商户私钥"><el-input v-model="form.wxpayPrivateKey" type="textarea" :rows="5" :placeholder="configuredSecrets.has('wxpayPrivateKey') ? '已配置，留空不修改' : 'PEM 格式商户 API 私钥'" /></el-form-item>
               </div>
             </el-form>
           </div>
@@ -170,8 +200,12 @@ onMounted(loadConfig)
                 <el-form-item label="同步返回"><el-input v-model="form.alipayReturnUrl" placeholder="https://your-domain.com/payment/result" /></el-form-item>
               </div>
               <div class="payment-form-grid payment-form-grid-full">
-                <el-form-item label="应用私钥"><el-input v-model="form.alipayPrivateKey" type="textarea" :rows="4" placeholder="RSA2 应用私钥" /></el-form-item>
-                <el-form-item label="支付宝公钥"><el-input v-model="form.alipayAlipayPublicKey" type="textarea" :rows="4" placeholder="RSA2 支付宝公钥；留空表示不修改" /></el-form-item>
+                <el-form-item label="应用私钥">
+                  <el-input v-model="form.alipayPrivateKey" type="textarea" :rows="4" :placeholder="configuredSecrets.has('alipayPrivateKey') ? '已配置，留空不修改' : 'RSA2 应用私钥'" />
+                </el-form-item>
+                <el-form-item label="支付宝公钥">
+                  <el-input v-model="form.alipayAlipayPublicKey" type="textarea" :rows="4" :placeholder="configuredSecrets.has('alipayAlipayPublicKey') ? '已配置，留空不修改' : 'RSA2 支付宝公钥'" />
+                </el-form-item>
               </div>
             </el-form>
           </div>

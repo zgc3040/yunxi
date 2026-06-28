@@ -1,5 +1,6 @@
 package com.yunxi.one.payment;
 
+import com.yunxi.one.platform.MailService;
 import com.yunxi.one.subscription.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -22,10 +23,13 @@ public class AlipayCallbackController {
 
     private final AlipayService alipayService;
     private final SubscriptionService subscriptionService;
+    private final MailService mailService;
 
-    public AlipayCallbackController(AlipayService alipayService, SubscriptionService subscriptionService) {
+    public AlipayCallbackController(AlipayService alipayService, SubscriptionService subscriptionService,
+                                     MailService mailService) {
         this.alipayService = alipayService;
         this.subscriptionService = subscriptionService;
+        this.mailService = mailService;
     }
 
     /**
@@ -47,6 +51,7 @@ public class AlipayCallbackController {
         // 1. Verify signature
         if (!alipayService.verifyNotify(params)) {
             log.error("Alipay notify signature verification failed");
+            mailService.sendPaymentAlert("支付宝", params.get("out_trade_no"), "签名验证失败", "回调签名与配置不匹配");
             return "failure";
         }
 
@@ -79,6 +84,7 @@ public class AlipayCallbackController {
             return "success";
         } catch (Exception e) {
             log.error("Alipay notify processing failed", e);
+            mailService.sendPaymentAlert("支付宝", outTradeNo, "业务处理失败", e.getMessage());
             return "failure";
         }
     }

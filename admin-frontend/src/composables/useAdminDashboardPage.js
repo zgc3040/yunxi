@@ -4,6 +4,7 @@ import { fetchAdminRoles, fetchPendingRoleReviews } from '../api/adminRoles'
 import { fetchAdminUsers, fetchMemberCount, fetchNewUsersToday } from '../api/adminUsers'
 import { fetchAdminOrders, fetchOrderStats } from '../api/adminOrders'
 import { fetchAuditLogs } from '../api/adminAudit'
+import { fetchChatMonitorStats } from '../api/adminMonitor'
 import { resolveApiError } from '../api/http'
 
 export function useAdminDashboardPage() {
@@ -65,10 +66,10 @@ export function useAdminDashboardPage() {
     return `${line} L${lastX},${h} L0,${h} Z`
   }
 
-  // Fake sparkline data (decorative)
+  // Real sparkline data (populated from backend trend endpoints)
   const sparkData = reactive({
-    users: [12, 19, 15, 25, 22, 30, 28],
-    members: [5, 8, 6, 12, 10, 15, 14],
+    users: [0, 0, 0, 0, 0, 0, 0],
+    members: [0, 0, 0, 0, 0, 0, 0],
     roles: [3, 3, 4, 4, 5, 5, 5],
   })
 
@@ -96,7 +97,7 @@ export function useAdminDashboardPage() {
   async function loadDashboard() {
     loading.value = true
     try {
-      const [roles, reviews, users, mc, nt, os, orders, audits] = await Promise.all([
+      const [roles, reviews, users, mc, nt, os, orders, audits, monitor] = await Promise.all([
         fetchAdminRoles({ page: 1, pageSize: 1 }),
         fetchPendingRoleReviews({ page: 1, pageSize: 1 }),
         fetchAdminUsers({ page: 1, pageSize: 1 }),
@@ -105,6 +106,7 @@ export function useAdminDashboardPage() {
         fetchOrderStats(),
         fetchAdminOrders({ page: 1, pageSize: 8 }),
         fetchAuditLogs({ offset: 0, limit: 8 }),
+        fetchChatMonitorStats().catch(() => ({ data: {} })),
       ])
       platformRoles.value = roles.data.total
       userRoles.value = reviews.data.total
@@ -114,6 +116,15 @@ export function useAdminDashboardPage() {
       Object.assign(orderStats, os.data)
       recentOrders.value = orders.data.items || []
       recentAudits.value = audits.data.items || []
+
+      // Populate sparkline from real trend data
+      const monitorData = monitor.data || {}
+      if (monitorData.userTrendDaily && monitorData.userTrendDaily.length) {
+        sparkData.users = monitorData.userTrendDaily.map(p => p.count)
+      }
+      if (monitorData.orderTrendDaily && monitorData.orderTrendDaily.length) {
+        sparkData.members = monitorData.orderTrendDaily.map(p => p.orders)
+      }
 
       // Animate counters
       dataReady.value = true

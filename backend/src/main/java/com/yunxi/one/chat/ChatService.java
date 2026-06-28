@@ -17,16 +17,27 @@ import com.yunxi.one.model.dto.ChatModelResponse;
 import com.yunxi.one.admin.log.SystemErrorLogService;
 import com.yunxi.one.admin.audit.ContentAuditService;
 import com.yunxi.one.quota.QuotaService;
+import com.yunxi.one.quota.MembershipService;
 import com.yunxi.one.role.RoleStore;
+import com.yunxi.one.role.UserRoleConfigRepository;
 import com.yunxi.one.role.domain.AiRole;
+import com.yunxi.one.role.domain.UserRoleConfig;
+import com.yunxi.one.platform.MailService;
 import com.yunxi.one.wechat.ilink.WechatILinkClient;
 import com.yunxi.one.wechat.ilink.WechatILinkTypingHandle;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 import static com.yunxi.one.common.util.StringUtils.*;
 
@@ -34,6 +45,10 @@ import static com.yunxi.one.common.util.StringUtils.*;
 public class ChatService {
 
     private static final Logger log = LoggerFactory.getLogger(ChatService.class);
+    private static final int IMAGE_MERGE_DELAY_SECONDS = 4;
+
+    private final Map<Long, PendingImageTask> pendingImages = new ConcurrentHashMap<>();
+    private final ScheduledExecutorService imageMergeScheduler = Executors.newScheduledThreadPool(2);
 
     private final BindStore bindStore;
     private final RoleStore roleStore;
@@ -53,6 +68,9 @@ public class ChatService {
     private final SystemErrorLogService errorLogService;
     private final ContentAuditService contentAuditService;
     private final StickerService stickerService;
+    private final MembershipService membershipService;
+    private final UserRoleConfigRepository userRoleConfigRepository;
+    private final MailService mailService;
 
     public ChatService(BindStore bindStore, RoleStore roleStore, AuthStore authStore,
                        QuotaService quotaService, ConversationContextService contextService,
@@ -63,7 +81,10 @@ public class ChatService {
                        ActiveModelService activeModelService, ChatModelRouter modelRouter,
                        MessageHelper messageHelper,
                        SystemErrorLogService errorLogService, ContentAuditService contentAuditService,
-                       StickerService stickerService) {
+                       StickerService stickerService,
+                       MembershipService membershipService,
+                       UserRoleConfigRepository userRoleConfigRepository,
+                       MailService mailService) {
         this.bindStore = bindStore;
         this.roleStore = roleStore;
         this.authStore = authStore;
@@ -82,6 +103,9 @@ public class ChatService {
         this.errorLogService = errorLogService;
         this.contentAuditService = contentAuditService;
         this.stickerService = stickerService;
+        this.membershipService = membershipService;
+        this.userRoleConfigRepository = userRoleConfigRepository;
+        this.mailService = mailService;
     }
 
     // ─── Public Entry Point ─────────────────────────────────────────────
@@ -96,12 +120,30 @@ public class ChatService {
         Long userId = account.userId();
         Long roleId = account.roleId();
 
+        // Merge: a text message arrived while a pure-image message is pending
+        if (message.getType() == ChatMessageType.TEXT) {
+            PendingImageTask pending = pendingImages.remove(userId);
+            if (pending != null) {
+                pending.cancel();
+                handleMergedImageText(pending, message, account, userId, roleId);
+                return;
+            }
+        }
+
         if (!preflightChecks(account, userId, message)) return;
 
         AiRole role = roleStore.findById(roleId)
                 .orElseThrow(() -> new BusinessException(40401, "角色未找到"));
         UserAccount user = authStore.findUserById(userId).orElse(null);
         String userContent = buildUserContent(message);
+
+        // Pure-image message: delay to wait for a follow-up text
+        if (message.getType() == ChatMessageType.IMAGE
+                && (message.getContent() == null || message.getContent().isBlank())) {
+            contextService.recordUserMessage(userId, roleId, OffsetDateTime.now());
+            scheduleImageProcessing(account, message, userId, roleId, role, user, userContent);
+            return;
+        }
 
         contextService.recordUserMessage(userId, roleId, OffsetDateTime.now());
 
@@ -232,7 +274,8 @@ public class ChatService {
             try {
                 // Embed & memory recall
                 List<Double> queryEmbedding = embedForRecall(userId, roleId, message.getMessageId(), userContent);
-                List<MemoryHit> memories = memoryRepository.recall(userId, roleId, queryEmbedding, 10);
+                int memoryLimit = membershipService.getMemoryRecallLimit(userId);
+                List<MemoryHit> memories = memoryRepository.recall(userId, roleId, queryEmbedding, memoryLimit);
                 List<ConversationTurn> recentTurns = contextService.listRecentTurns(userId, roleId);
 
                 // Download media & process voice
@@ -242,14 +285,19 @@ public class ChatService {
                 String imageDataUrl = media.imageDataUrl();
                 String videoDataUrl = media.videoDataUrl();
 
+                // Download quoted image if present
+                String quotedImageUrl = mediaDownloader.downloadQuotedImage(account, message);
+
                 if (message.getType() == ChatMessageType.VOICE) {
                     userContent = mediaDownloader.processVoiceTranscription(account, message, userId);
                     if (userContent == null) return;
                 }
 
                 // Build prompt & call model
+                UserRoleConfig userCustomConfig = userRoleConfigRepository
+                        .findByUserIdAndRoleId(userId, roleId).orElse(null);
                 promptBundle = promptBuilder.build(role, user, memories, recentTurns,
-                        userContent, imageDataUrl, null, videoDataUrl);
+                        userContent, imageDataUrl, null, videoDataUrl, quotedImageUrl, userCustomConfig);
                 modelResponse = modelRouter.call(promptBundle.request(), videoDataUrl, userId,
                         message.getMessageId());
                 String modelContent = modelResponse == null ? null : modelResponse.firstContent();
@@ -270,7 +318,25 @@ public class ChatService {
                 errorLogService.logError("ai", "ModelCallFailed",
                         "AI模型调用失败, userId=" + userId + ", msgId=" + message.getMessageId()
                                 + ": " + exception.getMessage(), null, null);
+                // 丰富告警内容
+                var pool = activeModelService.pool();
+                StringBuilder poolStatus = new StringBuilder();
+                for (var m : pool) {
+                    poolStatus.append("  - ").append(m.modelKey()).append(": ❌ 故障\n");
+                }
+                mailService.sendAiAlert(
+                        String.valueOf(userId), String.valueOf(roleId), role.getName(),
+                        user != null ? user.getPhone() : null, message.getMessageId(),
+                        exception.getMessage(), poolStatus.toString(), 0, pool.size());
                 reply = modelClient.friendlyFallback();
+            }
+
+            // AI 调用成功且之前有故障 → 发送恢复通知
+            if (modelResponse != null) {
+                var pool = activeModelService.pool();
+                mailService.sendAiRecovery(
+                        activeModelService.getActiveModelKey() != null ? activeModelService.getActiveModelKey() : "default",
+                        pool.size());
             }
 
             sendReplyBubbles(account.botToken(), message.getOpenid(), reply, message.getContextToken(), userId);
@@ -298,13 +364,20 @@ public class ChatService {
     // ─── Reply Sending ──────────────────────────────────────────────────
 
     private void sendReplyBubbles(String botToken, String openid, String reply, String contextToken, Long userId) {
-        // Extract and send sticker images first, get cleaned text
-        String cleanedReply = stickerService.extractAndSendStickers(botToken, openid, reply, contextToken, userId);
-        if (cleanedReply.isBlank()) return;
-        List<String> bubbles = replyFormatter.splitBubbles(cleanedReply);
-        for (int index = 0; index < bubbles.size(); index++) {
-            wechatILinkClient.sendTextMessage(botToken, openid, bubbles.get(index), contextToken);
-            if (index < bubbles.size() - 1) pauseBetweenBubbles();
+        List<StickerService.ReplySegment> segments = stickerService.parseSegments(reply);
+        if (segments.isEmpty()) return;
+        for (int i = 0; i < segments.size(); i++) {
+            StickerService.ReplySegment seg = segments.get(i);
+            if (seg.type() == StickerService.ReplySegment.Type.STICKER) {
+                stickerService.sendStickerQuietly(botToken, openid, seg.stickerName(), contextToken, userId);
+            } else {
+                List<String> bubbles = replyFormatter.splitBubbles(seg.text());
+                for (int j = 0; j < bubbles.size(); j++) {
+                    wechatILinkClient.sendTextMessage(botToken, openid, bubbles.get(j), contextToken);
+                    if (j < bubbles.size() - 1) pauseBetweenBubbles();
+                }
+            }
+            if (i < segments.size() - 1) pauseBetweenBubbles();
         }
     }
 
@@ -326,6 +399,9 @@ public class ChatService {
         String storedContent = userContent;
         if (hasVideo && reply != null) {
             storedContent = userContent + "（视频内容：" + truncate(reply, 200) + "）";
+        }
+        if (message.getType() == ChatMessageType.IMAGE && reply != null) {
+            storedContent = userContent + "（图片内容：" + truncate(reply, 200) + "）";
         }
         contextService.appendTurn(userId, roleId, storedContent, reply);
 
@@ -357,6 +433,15 @@ public class ChatService {
                     : "用户发来一个视频，请根据视频内容回复。";
             return truncate(desc, 4000);
         }
+        String quoted = message.getQuotedContent();
+        boolean isImageQuote = message.getQuotedImageAeskey() != null
+                && !message.getQuotedImageAeskey().isBlank();
+        if (isImageQuote) {
+            return "用户引用了一张图片，并说：" + content;
+        }
+        if (quoted != null && !quoted.isBlank()) {
+            return "[引用] " + truncate(quoted, 500) + "\n[消息] " + content;
+        }
         return content;
     }
 
@@ -387,5 +472,69 @@ public class ChatService {
 
     private int usageValue(Integer actual, int fallback) {
         return actual == null ? fallback : actual;
+    }
+
+    // ─── Image Merge Scheduler ──────────────────────────────────────────
+
+    private void scheduleImageProcessing(BindStore.WechatILinkAccount account, WechatChatMessage message,
+                                          Long userId, Long roleId, AiRole role, UserAccount user,
+                                          String userContent) {
+        ScheduledFuture<?> future = imageMergeScheduler.schedule(() -> {
+            pendingImages.remove(userId);
+            if (isUserBanned(userId)) {
+                messageHelper.sendConfigMessage(account.botToken(), message.getOpenid(),
+                        message.getContextToken(), "bannedMessage", "账号已封禁，请联系客服");
+                return;
+            }
+            processAndReply(account, message, userId, roleId, role, user, userContent);
+        }, IMAGE_MERGE_DELAY_SECONDS, TimeUnit.SECONDS);
+        pendingImages.put(userId, new PendingImageTask(message, account, userId, roleId, role, user, future));
+    }
+
+    private void handleMergedImageText(PendingImageTask pending, WechatChatMessage textMessage,
+                                        BindStore.WechatILinkAccount account, Long userId, Long roleId) {
+        // Use the pending image message as base, add the text from the follow-up message
+        WechatChatMessage mergedMsg = pending.imageMessage;
+        mergedMsg.setContent(textMessage.getContent());
+
+        if (!preflightChecks(account, userId, mergedMsg)) return;
+
+        AiRole role = pending.role;
+        UserAccount user = pending.user;
+        String userContent = buildUserContent(mergedMsg);
+
+        contextService.recordUserMessage(userId, roleId, OffsetDateTime.now());
+        processAndReply(account, mergedMsg, userId, roleId, role, user, userContent);
+    }
+
+    @PreDestroy
+    public void shutdownImageMergeScheduler() {
+        imageMergeScheduler.shutdown();
+    }
+
+    private static class PendingImageTask {
+        final WechatChatMessage imageMessage;
+        final BindStore.WechatILinkAccount account;
+        final Long userId;
+        final Long roleId;
+        final AiRole role;
+        final UserAccount user;
+        final ScheduledFuture<?> future;
+
+        PendingImageTask(WechatChatMessage imageMessage, BindStore.WechatILinkAccount account,
+                         Long userId, Long roleId, AiRole role, UserAccount user,
+                         ScheduledFuture<?> future) {
+            this.imageMessage = imageMessage;
+            this.account = account;
+            this.userId = userId;
+            this.roleId = roleId;
+            this.role = role;
+            this.user = user;
+            this.future = future;
+        }
+
+        void cancel() {
+            future.cancel(false);
+        }
     }
 }

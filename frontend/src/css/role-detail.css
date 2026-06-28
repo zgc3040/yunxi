@@ -164,12 +164,72 @@
   line-height: 1.55;
 }
 
+/* ─── Edit mode ─── */
+.detail-edit-grid {
+  display: grid;
+  gap: 14px;
+  max-height: min(50vh, 400px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(119, 101, 80, 0.15) transparent;
+}
+
+.detail-edit-grid::-webkit-scrollbar {
+  width: 4px;
+}
+
+.detail-edit-grid::-webkit-scrollbar-thumb {
+  background: rgba(119, 101, 80, 0.15);
+  border-radius: 99px;
+}
+
+.detail-edit-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #9a928a;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-edit-field textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid rgba(119, 101, 80, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+  line-height: 1.6;
+  color: #29251f;
+  resize: none;
+  overflow: hidden;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+  min-height: 40px;
+}
+
+.detail-edit-field textarea:focus {
+  outline: none;
+  border-color: rgba(255, 140, 50, 0.4);
+  background: rgba(255, 255, 255, 0.9);
+}
+
 /* ─── Footer ─── */
 .role-detail-footer {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   width: 100%;
+}
+
+.bind-activated {
+  background: #e8f5e9 !important;
+  color: #2e7d32 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
 }
 
 /* ─── Mobile ─── */

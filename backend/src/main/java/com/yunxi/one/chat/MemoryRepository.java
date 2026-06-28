@@ -45,6 +45,13 @@ public class MemoryRepository {
         }
     }
 
+    public void deleteMemories(Long userId, Long roleId) {
+        try {
+            jdbcTemplate.update("DELETE FROM chat_memory WHERE user_id = ? AND role_id = ?", userId, roleId);
+        } catch (Exception ignored) {
+        }
+    }
+
     public void saveMemory(Long userId, Long roleId, String sourceMessageId, String content, List<Double> embedding) {
         if (content == null || content.isBlank()) {
             return;

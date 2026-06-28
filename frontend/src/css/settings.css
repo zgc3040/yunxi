@@ -461,6 +461,15 @@
   opacity: 0.6;
 }
 
+/* Sticker row in settings - uses standard .settings-list > button style */
+.sticker-status-action {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.sticker-status-action:hover {
+  opacity: 0.7;
+}
+
 @media (max-width: 860px)  {
   .settings-form-grid {
     grid-template-columns: 1fr;

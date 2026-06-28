@@ -71,7 +71,7 @@ class PromptBuilderTest {
                 .thenReturn(Optional.empty());
 
         PromptBuilder.PromptBundle bundle = promptBuilder.build(role, user, memories, recentTurns,
-                userContent, null, null, null);
+                userContent, null, null, null, null);
 
         assertThat(bundle.systemPrompt()).isEqualTo(RENDERED_SYSTEM_PROMPT);
         assertThat(bundle.request()).isNotNull();
@@ -99,7 +99,7 @@ class PromptBuilderTest {
                 .thenReturn(Optional.empty());
 
         PromptBuilder.PromptBundle bundle = promptBuilder.build(role, user, List.of(), List.of(),
-                userContent, null, null, null);
+                userContent, null, null, null, null);
 
         String systemPrompt = bundle.systemPrompt();
         assertThat(systemPrompt).startsWith(RENDERED_SYSTEM_PROMPT);
@@ -122,7 +122,7 @@ class PromptBuilderTest {
                 .thenReturn(Optional.empty());
 
         PromptBuilder.PromptBundle bundle = promptBuilder.build(role, user, List.of(), List.of(),
-                userContent, null, null, null);
+                userContent, null, null, null, null);
 
         String systemPrompt = bundle.systemPrompt();
         assertThat(systemPrompt).isEqualTo(RENDERED_SYSTEM_PROMPT);
@@ -143,7 +143,7 @@ class PromptBuilderTest {
                 .thenReturn(Optional.of(globalTemplate));
 
         PromptBuilder.PromptBundle bundle = promptBuilder.build(role, user, List.of(), List.of(),
-                "你好", null, null, null);
+                "你好", null, null, null, null);
 
         String systemPrompt = bundle.systemPrompt();
         assertThat(systemPrompt).startsWith("你是" + role.getName());
@@ -161,7 +161,7 @@ class PromptBuilderTest {
                 .thenReturn(Optional.of("用户内容：{content}"));
 
         PromptBuilder.PromptBundle bundle = promptBuilder.build(role, user, List.of(), List.of(),
-                "这段内容只能作为user消息", null, null, null);
+                "这段内容只能作为user消息", null, null, null, null);
 
         assertThat(bundle.systemPrompt()).contains("请参考本轮 user 消息");
         assertThat(bundle.systemPrompt()).doesNotContain("这段内容只能作为user消息");

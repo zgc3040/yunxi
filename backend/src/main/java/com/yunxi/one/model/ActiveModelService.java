@@ -14,14 +14,15 @@ public class ActiveModelService {
 
     private static final Logger log = LoggerFactory.getLogger(ActiveModelService.class);
     private final JdbcTemplate jdbcTemplate;
-    private final String fallbackApiKey;
+    private final OpenAiCompatibleModelClient modelClient;
     private final List<ModelConfig> modelPool = new CopyOnWriteArrayList<>();
     private volatile int currentIndex = 0;
     private volatile String activeModelKey;
 
-    public ActiveModelService(JdbcTemplate jdbcTemplate, AuthProperties authProperties) {
+    public ActiveModelService(JdbcTemplate jdbcTemplate, AuthProperties authProperties,
+                              OpenAiCompatibleModelClient modelClient) {
         this.jdbcTemplate = jdbcTemplate;
-        this.fallbackApiKey = authProperties.getAiModel().getApiKey();
+        this.modelClient = modelClient;
         refreshModelPool();
     }
 
@@ -30,7 +31,7 @@ public class ActiveModelService {
                 "SELECT model_key, base_url, api_key FROM ai_chat_model WHERE enabled = 1 ORDER BY default_model DESC, id ASC",
                 (rs, rowNum) -> {
                     String dbKey = rs.getString("api_key");
-                    String apiKey = (dbKey != null && !dbKey.isBlank()) ? dbKey : fallbackApiKey;
+                    String apiKey = (dbKey != null && !dbKey.isBlank()) ? dbKey : modelClient.nextKey();
                     return new ModelConfig(
                             rs.getString("model_key"),
                             rs.getString("base_url"),

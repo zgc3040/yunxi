@@ -12,6 +12,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import jakarta.annotation.PostConstruct;
 import org.springframework.web.client.ResourceAccessException;
@@ -20,8 +22,10 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 public class OpenAiCompatibleModelClient {
@@ -30,24 +34,70 @@ public class OpenAiCompatibleModelClient {
     private static final String FRIENDLY_FALLBACK = "服务暂时不可用，请稍后再试";
     private final AuthProperties.AiModel properties;
     private final RestTemplate restTemplate;
+    private final JdbcTemplate jdbcTemplate;
+    // ponnytail: multi-key round-robin — volatile list + AtomicInteger, no external dependency
+    private volatile List<String> allKeys;
+    private final AtomicInteger keyIndex = new AtomicInteger(0);
 
-    public OpenAiCompatibleModelClient(AuthProperties authProperties) {
+    public OpenAiCompatibleModelClient(AuthProperties authProperties, JdbcTemplate jdbcTemplate) {
         this.properties = authProperties.getAiModel();
+        this.jdbcTemplate = jdbcTemplate;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(properties.getConnectTimeoutSeconds()));
         factory.setReadTimeout(Duration.ofSeconds(properties.getReadTimeoutSeconds()));
         this.restTemplate = new RestTemplate(factory);
+        this.allKeys = buildKeyList(properties.getApiKey(), properties.getExtraApiKeys());
+    }
+
+    private static List<String> buildKeyList(String primaryKey, String extraKeys) {
+        List<String> keys = new ArrayList<>();
+        if (primaryKey != null && !primaryKey.isBlank()) keys.add(primaryKey.trim());
+        if (extraKeys != null && !extraKeys.isBlank()) {
+            for (String k : extraKeys.split(",")) {
+                String trimmed = k.trim();
+                if (!trimmed.isEmpty() && !trimmed.equals(primaryKey != null ? primaryKey.trim() : "")) {
+                    keys.add(trimmed);
+                }
+            }
+        }
+        return keys;
+    }
+
+    /** 轮询选择下一个 API Key，用于单 Key 调用方。 */
+    public String nextKey() {
+        if (allKeys.isEmpty()) return properties.getApiKey();
+        return allKeys.get(keyIndex.getAndIncrement() % allKeys.size());
+    }
+
+    /** 每 30 秒从 platform_config 刷新额外 Key 池，合并 env 配置 + DB 配置。 */
+    @Scheduled(fixedRate = 30_000, initialDelay = 60_000)
+    public void refreshKeysFromDb() {
+        try {
+            String dbExtra = jdbcTemplate.queryForObject(
+                    "SELECT config_value FROM platform_config WHERE group_key='ai_model' AND config_key='extraApiKeys' LIMIT 1",
+                    String.class);
+            String envExtra = properties.getExtraApiKeys();
+            String combined = (envExtra == null || envExtra.isBlank()) ? "" : envExtra;
+            if (dbExtra != null && !dbExtra.isBlank()) {
+                combined = combined.isEmpty() ? dbExtra : combined + "," + dbExtra;
+            }
+            List<String> newKeys = buildKeyList(properties.getApiKey(), combined);
+            if (!newKeys.isEmpty()) {
+                this.allKeys = newKeys;
+            }
+        } catch (Exception ignored) {
+            // DB unavailable, keep current keys
+        }
     }
 
     @PostConstruct
     public void logConfigurationState() {
-        log.info("AI model config baseUrl={}, defaultModel={}, apiKeyConfigured={}",
-                properties.getBaseUrl(), properties.getDefaultModel(),
-                properties.getApiKey() != null && !properties.getApiKey().isBlank());
+        log.info("AI model config baseUrl={}, defaultModel={}, keyCount={}",
+                properties.getBaseUrl(), properties.getDefaultModel(), allKeys.size());
     }
 
     public ChatModelResponse chat(ChatModelRequest request) {
-        return chat(request, properties.getBaseUrl(), properties.getApiKey());
+        return chat(request, properties.getBaseUrl(), nextKey());
     }
 
     public ChatModelResponse chat(ChatModelRequest request, String baseUrl, String apiKey) {
@@ -70,7 +120,7 @@ public class OpenAiCompatibleModelClient {
 
     @SuppressWarnings("unchecked")
     public List<Double> embed(String text) {
-        return embed(text, properties.getBaseUrl(), properties.getApiKey());
+        return embed(text, properties.getBaseUrl(), nextKey());
     }
 
     @SuppressWarnings("unchecked")

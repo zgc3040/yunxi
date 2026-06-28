@@ -11,12 +11,15 @@ import {
   deleteUserSticker,
   setActiveStickerPack,
   getUserStickerImageUrl,
+  renameUserSticker,
 } from '../../api/stickers'
+import { useCachedFetch } from '../../composables/useCachedFetch'
 
 const emit = defineEmits(['back'])
 
 // All packs (system + custom)
-const allPacks = ref([])
+const packsCache = useCachedFetch({ key: 'yunxi_sticker_packs', fetcher: fetchVisibleStickerPacks, ttl: 60 * 60 * 1000 })
+const allPacks = packsCache.data
 const loading = ref(false)
 
 // Selected pack
@@ -30,28 +33,40 @@ const myPack = ref(null)
 const myStickers = ref([])
 const uploading = ref(false)
 
+// Preview dialog
+const previewVisible = ref(false)
+const previewFile = ref(null)
+const previewUrl = ref('')
+const previewName = ref('')
+const presetTags = ['开心', '难过', '害羞', '拥抱', '生气', '撒娇', '委屈', '心动', '晚安', '想你']
+
+// Rename
+const renamingId = ref(null)
+const renamingValue = ref('')
+
 // ─── Load ─────────────────────────────────────────────────────
 
 async function loadAll() {
-  loading.value = true
+  // System packs from cache
+  if (packsCache.data.value && packsCache.data.value.length) {
+    packsCache.load()
+  } else {
+    loading.value = true
+    await packsCache.load()
+    loading.value = false
+  }
+  // Map isCustom flag
+  allPacks.value = (allPacks.value || []).map(p => ({ ...p, isCustom: false }))
+  // My pack always fresh
   try {
-    const [sysRes, myRes] = await Promise.all([
-      fetchVisibleStickerPacks(),
-      fetchMyPack().catch(() => ({ data: null })),
-    ])
-    // System packs
-    const sysPacks = (sysRes.data || []).map(p => ({ ...p, isCustom: false }))
-    // Custom pack
+    const myRes = await fetchMyPack().catch(() => ({ data: null }))
     if (myRes.data) {
       myPack.value = myRes.data.pack
       myStickers.value = myRes.data.stickers || []
       activePackId.value = myRes.data.activePackId
     }
-    allPacks.value = sysPacks
   } catch {
     ElMessage.error('加载失败')
-  } finally {
-    loading.value = false
   }
 }
 
@@ -98,10 +113,29 @@ async function doUpload(rawFile) {
     ElMessage.warning('图片不能超过 5MB')
     return
   }
+  previewFile.value = rawFile
+  previewUrl.value = URL.createObjectURL(rawFile)
+  previewName.value = ''
+  previewVisible.value = true
+}
+
+function selectPreset(tag) {
+  previewName.value = tag
+}
+
+async function confirmUpload() {
+  if (!previewName.value.trim()) {
+    ElMessage.warning('请输入表情名称')
+    return
+  }
   uploading.value = true
   try {
-    await uploadUserSticker(myPack.value.id, rawFile)
+    await uploadUserSticker(myPack.value.id, previewFile.value, previewName.value.trim())
     ElMessage.success('上传成功')
+    previewVisible.value = false
+    previewFile.value = null
+    previewUrl.value = ''
+    previewName.value = ''
     const res = await fetchMyPack()
     myPack.value = res.data.pack
     myStickers.value = res.data.stickers || []
@@ -112,6 +146,38 @@ async function doUpload(rawFile) {
     ElMessage.error('上传失败')
   } finally {
     uploading.value = false
+  }
+}
+
+function closePreview() {
+  previewVisible.value = false
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  previewFile.value = null
+  previewUrl.value = ''
+  previewName.value = ''
+}
+
+// ─── Rename sticker ─────────────────────────────────────────
+
+function startRename(item) {
+  renamingId.value = item.id
+  renamingValue.value = item.displayName || ''
+}
+
+async function confirmRename(item) {
+  const name = renamingValue.value.trim()
+  if (!name) { renamingId.value = null; return }
+  if (name === item.displayName) { renamingId.value = null; return }
+  try {
+    await renameUserSticker(item.id, name)
+    // 用 splice 替换触发响应式更新
+    const idx = myStickers.value.findIndex(s => s.id === item.id)
+    if (idx !== -1) myStickers.value.splice(idx, 1, { ...item, displayName: name })
+    ElMessage.success('已重命名')
+  } catch {
+    ElMessage.error('重命名失败')
+  } finally {
+    renamingId.value = null
   }
 }
 
@@ -170,7 +236,7 @@ onMounted(() => {
       </div>
 
       <div class="sb-pack-list">
-        <div v-if="!allPacks.length && !loading" class="sb-empty">
+        <div v-if="!(allPacks && allPacks.length) && !loading" class="sb-empty">
           <p>暂无系统表情包</p>
         </div>
 
@@ -269,7 +335,17 @@ onMounted(() => {
               </div>
               <div v-for="s in myStickers" :key="s.id" class="sb-sticker">
                 <img :src="getUserStickerImageUrl(s.id)" :alt="s.displayName" loading="lazy" />
-                <span>{{ s.displayName }}</span>
+                <span v-if="renamingId !== s.id" @dblclick="startRename(s)">{{ s.displayName }}</span>
+                <input
+                  v-else
+                  v-model="renamingValue"
+                  class="sb-rename-input"
+                  maxlength="10"
+                  autofocus
+                  @blur="confirmRename(s)"
+                  @keyup.enter="confirmRename(s)"
+                  @keyup.escape="renamingId = null"
+                />
                 <button class="sb-x" type="button" @click.stop="removeSticker(s)">×</button>
               </div>
             </div>
@@ -277,6 +353,45 @@ onMounted(() => {
         </Transition>
       </div>
     </section>
+
+    <!-- ═══ Upload Preview Dialog ═══ -->
+    <Teleport to="body">
+      <Transition name="sb-fade">
+        <div v-if="previewVisible" class="sb-overlay" @click.self="closePreview">
+          <div class="sb-preview-dialog">
+            <h3>添加表情</h3>
+            <div class="sb-preview-img">
+              <img v-if="previewUrl" :src="previewUrl" alt="预览" />
+            </div>
+            <div class="sb-preview-field">
+              <label>表情名称</label>
+              <input
+                v-model="previewName"
+                class="sb-preview-input"
+                maxlength="10"
+                placeholder="如：开心、拥抱、害羞"
+                @keyup.enter="confirmUpload"
+              />
+            </div>
+            <div class="sb-preview-presets">
+              <span
+                v-for="tag in presetTags"
+                :key="tag"
+                class="sb-preset-tag"
+                :class="{ active: previewName === tag }"
+                @click="selectPreset(tag)"
+              >{{ tag }}</span>
+            </div>
+            <div class="sb-preview-actions">
+              <button class="sb-btn-cancel" type="button" @click="closePreview">取消</button>
+              <button class="sb-btn-confirm" type="button" :disabled="uploading || !previewName.trim()" @click="confirmUpload">
+                {{ uploading ? '上传中...' : '确认上传' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </section>
 </template>
 
@@ -422,4 +537,72 @@ onMounted(() => {
 .sb-slide-enter-to, .sb-slide-leave-from {
   opacity: 1; transform: translateY(0);
 }
+
+/* ─── Rename input ───────────────────────────── */
+.sb-rename-input {
+  width: 62px; font-size: 10px; text-align: center;
+  border: 1px solid #409eff; border-radius: 4px;
+  padding: 1px 2px; outline: none; background: #fff;
+}
+
+/* ─── Preview Dialog ─────────────────────────── */
+.sb-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,0.45); display: flex;
+  align-items: center; justify-content: center;
+}
+.sb-preview-dialog {
+  background: #fff; border-radius: 16px; padding: 24px;
+  width: min(360px, 90vw); max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+.sb-preview-dialog h3 {
+  margin: 0 0 16px; font-size: 17px; font-weight: 700; text-align: center;
+}
+.sb-preview-img {
+  width: 100%; aspect-ratio: 1; max-height: 200px;
+  border-radius: 12px; overflow: hidden; background: #f5f5f5;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+}
+.sb-preview-img img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+}
+.sb-preview-field { margin-bottom: 12px; }
+.sb-preview-field label {
+  display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px;
+}
+.sb-preview-input {
+  width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 10px;
+  font-size: 14px; outline: none; box-sizing: border-box; transition: border-color 0.15s;
+}
+.sb-preview-input:focus { border-color: #409eff; }
+.sb-preview-presets {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+}
+.sb-preset-tag {
+  padding: 4px 12px; border-radius: 14px; font-size: 12px;
+  background: #f5f5f5; color: #666; cursor: pointer; transition: all 0.15s;
+  border: 1px solid transparent;
+}
+.sb-preset-tag:hover { background: #e8f4ff; color: #409eff; }
+.sb-preset-tag.active { background: #409eff; color: #fff; border-color: #409eff; }
+.sb-preview-actions {
+  display: flex; gap: 10px;
+}
+.sb-btn-cancel {
+  flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 10px;
+  background: #fff; font-size: 14px; cursor: pointer; color: #666;
+}
+.sb-btn-cancel:hover { background: #f5f5f5; }
+.sb-btn-confirm {
+  flex: 1; padding: 10px; border: none; border-radius: 10px;
+  background: #409eff; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.sb-btn-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+.sb-btn-confirm:hover:not(:disabled) { background: #337ecc; }
+
+/* ─── Fade transition ────────────────────────── */
+.sb-fade-enter-active, .sb-fade-leave-active { transition: opacity 0.2s; }
+.sb-fade-enter-from, .sb-fade-leave-to { opacity: 0; }
 </style>

@@ -7,6 +7,7 @@ import com.yunxi.one.common.model.PageQuery;
 import com.yunxi.one.common.model.PageResult;
 import com.yunxi.one.common.security.UserContextHolder;
 import com.yunxi.one.quota.dto.QuotaDeductLogView;
+import com.yunxi.one.quota.dto.UserDeductLogView;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,10 +31,14 @@ public class UserQuotaController {
     }
 
     @GetMapping("/deduct-logs")
-    public ApiResponse<PageResult<QuotaDeductLogView>> listMyDeductLogs(PageQuery query) {
+    public ApiResponse<PageResult<UserDeductLogView>> listMyDeductLogs(PageQuery query) {
         Long userId = UserContextHolder.get()
                 .map(user -> user.getUserId())
                 .orElseThrow(() -> new BusinessException(40001, "未登录"));
-        return ApiResponse.ok(quotaService.listUserDeductLogs(userId, query));
+        PageResult<QuotaDeductLogView> result = quotaService.listUserDeductLogs(userId, query);
+        PageResult<UserDeductLogView> safe = PageResult.of(
+                result.getItems().stream().map(UserDeductLogView::new).toList(),
+                result.getTotal(), query);
+        return ApiResponse.ok(safe);
     }
 }

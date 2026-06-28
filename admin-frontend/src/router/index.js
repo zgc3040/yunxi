@@ -23,6 +23,7 @@ const QuotaDeductLogsPage = () => import('../views/admin/QuotaDeductLogsPage.vue
 const RolesPage = () => import('../views/admin/RolesPage.vue')
 const SmsConfigPage = () => import('../views/admin/SmsConfigPage.vue')
 const StickersPage = () => import('../views/admin/StickersPage.vue')
+const IpBansPage = () => import('../views/admin/IpBansPage.vue')
 const UsersPage = () => import('../views/admin/UsersPage.vue')
 
 const routes = [
@@ -111,6 +112,12 @@ const routes = [
         name: 'admin.announcements',
         component: AnnouncementsPage,
         meta: { title: '公告管理', requiresAuth: true },
+      },
+      {
+        path: 'ip-bans',
+        name: 'admin.ipBans',
+        component: IpBansPage,
+        meta: { title: 'IP 封禁管理', requiresAuth: true },
       },
       {
         path: 'user-management',

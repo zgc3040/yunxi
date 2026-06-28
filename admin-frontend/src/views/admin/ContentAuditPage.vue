@@ -27,6 +27,9 @@ const words = ref([])
 const wordsLoading = ref(false)
 const wordCategory = ref('')
 const newWord = reactive({ word: '', category: 'general' })
+const batchDialogVisible = ref(false)
+const batchWords = ref('')
+const batchCategory = ref('general')
 
 // Audit config
 const configLoading = ref(false)
@@ -201,6 +204,29 @@ async function handleToggleWord(row) {
   }
 }
 
+async function handleBatchImport() {
+  const lines = batchWords.value.split('\n').map(l => l.trim()).filter(Boolean)
+  if (lines.length === 0) {
+    ElMessage.warning('请输入至少一个敏感词')
+    return
+  }
+  let success = 0
+  let fail = 0
+  for (const word of lines) {
+    try {
+      await addSensitiveWord(word, batchCategory.value)
+      success++
+    } catch {
+      fail++
+    }
+  }
+  if (success > 0) ElMessage.success(`成功导入 ${success} 个敏感词`)
+  if (fail > 0) ElMessage.warning(`${fail} 个导入失败`)
+  batchWords.value = ''
+  batchDialogVisible.value = false
+  await loadWords()
+}
+
 // === Audit Config ===
 async function loadAuditConfig() {
   configLoading.value = true
@@ -352,6 +378,7 @@ onMounted(() => {
             <el-option v-for="o in categoryOptions" :key="o.value" :label="o.label" :value="o.value" />
           </el-select>
           <el-button type="primary" @click="handleAddWord">添加</el-button>
+          <el-button type="success" plain @click="batchDialogVisible = true">批量导入</el-button>
           <el-select v-model="wordCategory" placeholder="全部分类" clearable style="width: 120px; margin-left: auto" @change="loadWords">
             <el-option v-for="o in categoryOptions" :key="o.value" :label="o.label" :value="o.value" />
           </el-select>
@@ -369,6 +396,11 @@ onMounted(() => {
           <el-table-column label="状态" width="100">
             <template #default="{ row }">
               <el-tag :type="row.enabled ? 'success' : 'info'" size="small">{{ row.enabled ? '启用' : '禁用' }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="添加时间" width="170">
+            <template #default="{ row }">
+              {{ formatTime(row.createdAt) }}
             </template>
           </el-table-column>
           <el-table-column label="操作" width="160">
@@ -417,6 +449,20 @@ onMounted(() => {
         </div>
       </el-tab-pane>
     </el-tabs>
+
+    <el-dialog v-model="batchDialogVisible" title="批量导入敏感词" width="520px" @close="batchWords = ''">
+      <el-input v-model="batchWords" type="textarea" :rows="10" placeholder="每行一个敏感词，例如：&#10;敏感词1&#10;敏感词2&#10;敏感词3" />
+      <div style="margin-top: 12px">
+        <span style="font-size: 14px; color: #606266; margin-right: 8px">分类</span>
+        <el-select v-model="batchCategory" style="width: 160px">
+          <el-option v-for="o in categoryOptions" :key="o.value" :label="o.label" :value="o.value" />
+        </el-select>
+      </div>
+      <template #footer>
+        <el-button @click="batchDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleBatchImport">确认导入</el-button>
+      </template>
+    </el-dialog>
   </section>
 </template>
 

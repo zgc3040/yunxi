@@ -17,11 +17,11 @@ server:
   forward-headers-strategy: native
   connection-timeout: ${SERVER_CONNECTION_TIMEOUT:10s}
   tomcat:
-    accept-count: ${SERVER_ACCEPT_COUNT:100}
-    max-connections: ${SERVER_MAX_CONNECTIONS:1000}
+    accept-count: ${SERVER_ACCEPT_COUNT:200}
+    max-connections: ${SERVER_MAX_CONNECTIONS:2000}
     threads:
-      max: ${SERVER_MAX_THREADS:200}
-      min-spare: ${SERVER_MIN_SPARE_THREADS:10}
+      max: ${SERVER_MAX_THREADS:400}
+      min-spare: ${SERVER_MIN_SPARE_THREADS:20}
 
 app:
   auth:
@@ -52,6 +52,7 @@ app:
   ai-model:
     base-url: ${AI_MODEL_BASE_URL:https://api.xiaomimimo.com}
     api-key: ${AI_MODEL_API_KEY:}
+    extra-api-keys: ${AI_MODEL_EXTRA_API_KEYS:}
     default-model: ${AI_MODEL_DEFAULT_MODEL:mimo-v2.5-pro}
     embedding-model: ${AI_MODEL_EMBEDDING_MODEL:text-embedding-3-small}
     connect-timeout-seconds: ${AI_MODEL_CONNECT_TIMEOUT_SECONDS:10}

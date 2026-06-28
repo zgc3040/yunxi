@@ -117,6 +117,22 @@ public class MediaDownloader {
         return new MediaData(imageDataUrl, videoDataUrl, hasVideo);
     }
 
+    public String downloadQuotedImage(BindStore.WechatILinkAccount account,
+                                       WechatChatMessage message) {
+        String encryptParam = message.getQuotedImageEncryptQueryParam();
+        String aeskey = message.getQuotedImageAeskey();
+        if (encryptParam == null || aeskey == null) return null;
+        try {
+            byte[] imageBytes = wechatILinkClient.downloadAndDecryptImage(
+                    account.botToken(), encryptParam, aeskey);
+            if (imageBytes == null || imageBytes.length == 0) return null;
+            return "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(imageBytes);
+        } catch (Exception e) {
+            log.warn("Quoted image download failed: {}", e.getMessage());
+            return null;
+        }
+    }
+
     public String processVoiceTranscription(BindStore.WechatILinkAccount account,
                                              WechatChatMessage message, Long userId) {
         if (message.getVoiceEncryptQueryParam() == null || message.getVoiceAeskey() == null) {

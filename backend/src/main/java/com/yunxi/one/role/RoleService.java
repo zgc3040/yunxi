@@ -1,6 +1,7 @@
 package com.yunxi.one.role;
 
 import com.yunxi.one.admin.audit.ContentAuditService;
+import com.yunxi.one.bind.BindStore;
 import com.yunxi.one.common.api.BusinessException;
 import com.yunxi.one.common.model.PageQuery;
 import com.yunxi.one.common.model.PageResult;
@@ -35,11 +36,14 @@ public class RoleService {
 
     private final RoleStore roleStore;
     private final ContentAuditService contentAuditService;
+    private final BindStore bindStore;
     private final JdbcTemplate jdbcTemplate;
 
-    public RoleService(RoleStore roleStore, ContentAuditService contentAuditService, JdbcTemplate jdbcTemplate) {
+    public RoleService(RoleStore roleStore, ContentAuditService contentAuditService,
+                        BindStore bindStore, JdbcTemplate jdbcTemplate) {
         this.roleStore = roleStore;
         this.contentAuditService = contentAuditService;
+        this.bindStore = bindStore;
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -50,8 +54,14 @@ public class RoleService {
     }
 
     public List<RoleSummaryView> listUserRoles(Long currentUserId) {
+        if (currentUserId == null) {
+            return listUserRoles();
+        }
         return roleStore.listUserVisibleRoles(currentUserId).stream()
-                .map(role -> RoleSummaryView.from(role, currentUserId))
+                .map(role -> {
+                    String bindStatus = bindStore.findBindStatusForUserRole(currentUserId, role.getId());
+                    return RoleSummaryView.from(role, currentUserId, bindStatus);
+                })
                 .toList();
     }
 

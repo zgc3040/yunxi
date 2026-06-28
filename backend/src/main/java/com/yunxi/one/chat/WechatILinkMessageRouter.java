@@ -47,9 +47,14 @@ public class WechatILinkMessageRouter {
         message.setVoiceEncryptQueryParam(extractVoiceEncryptQueryParam(rawMessage));
         message.setVideoAeskey(extractVideoAeskey(rawMessage));
         message.setVideoEncryptQueryParam(extractVideoEncryptQueryParam(rawMessage));
-        log.info("Route WeChat iLink message account={}, msgId={}, from={}, type={}, textLength={}",
+        message.setQuotedContent(extractQuotedContent(rawMessage));
+        message.setQuotedImageEncryptQueryParam(extractQuotedImageEncryptQueryParam(rawMessage));
+        message.setQuotedImageAeskey(extractQuotedImageAeskey(rawMessage));
+        log.info("Route WeChat iLink message account={}, msgId={}, from={}, type={}, textLength={}, hasQuote={}, hasQuoteImage={}",
                 accountId, rawMessage.getMsgId(), rawMessage.getFromUserId(), message.getType(),
-                message.getContent() == null ? 0 : message.getContent().length());
+                message.getContent() == null ? 0 : message.getContent().length(),
+                message.getQuotedContent() != null,
+                message.getQuotedImageAeskey() != null);
         if (message.getType() == ChatMessageType.IMAGE) {
             try {
                 log.info("Image message itemList JSON: {}", objectMapper.writeValueAsString(rawMessage.getItemList()));
@@ -199,6 +204,53 @@ public class WechatILinkMessageRouter {
                 .filter(param -> param != null && !param.isBlank())
                 .findFirst()
                 .orElse(null);
+    }
+
+    private String extractQuotedContent(WechatILinkDtos.WechatMessage rawMessage) {
+        if (rawMessage.getItemList() == null) {
+            return null;
+        }
+        for (WechatILinkDtos.MessageItem item : rawMessage.getItemList()) {
+            WechatILinkDtos.RefMessage ref = item.getRefMessage();
+            if (ref == null) continue;
+            // Try title first (summary), then message_item text
+            if (ref.getTitle() != null && !ref.getTitle().isBlank()) {
+                return ref.getTitle();
+            }
+            if (ref.getMessageItem() != null && ref.getMessageItem().getTextItem() != null) {
+                String text = ref.getMessageItem().getTextItem().getText();
+                if (text != null && !text.isBlank()) return text;
+            }
+        }
+        return null;
+    }
+
+    private String extractQuotedImageEncryptQueryParam(WechatILinkDtos.WechatMessage rawMessage) {
+        if (rawMessage.getItemList() == null) return null;
+        for (WechatILinkDtos.MessageItem item : rawMessage.getItemList()) {
+            WechatILinkDtos.RefMessage ref = item.getRefMessage();
+            if (ref == null || ref.getMessageItem() == null) continue;
+            WechatILinkDtos.ImageItem img = ref.getMessageItem().getImageItem();
+            if (img != null && img.getMedia() != null && img.getMedia().getEncryptQueryParam() != null
+                    && !img.getMedia().getEncryptQueryParam().isBlank()) {
+                return img.getMedia().getEncryptQueryParam();
+            }
+        }
+        return null;
+    }
+
+    private String extractQuotedImageAeskey(WechatILinkDtos.WechatMessage rawMessage) {
+        if (rawMessage.getItemList() == null) return null;
+        for (WechatILinkDtos.MessageItem item : rawMessage.getItemList()) {
+            WechatILinkDtos.RefMessage ref = item.getRefMessage();
+            if (ref == null || ref.getMessageItem() == null) continue;
+            WechatILinkDtos.ImageItem img = ref.getMessageItem().getImageItem();
+            if (img == null) continue;
+            if (img.getAeskey() != null && !img.getAeskey().isBlank()) return img.getAeskey();
+            if (img.getMedia() != null && img.getMedia().getAesKey() != null
+                    && !img.getMedia().getAesKey().isBlank()) return img.getMedia().getAesKey();
+        }
+        return null;
     }
 
     private String resolveMessageId(String accountId, WechatILinkDtos.WechatMessage rawMessage) {

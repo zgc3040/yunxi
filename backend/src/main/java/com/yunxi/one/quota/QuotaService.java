@@ -30,6 +30,7 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class QuotaService {
@@ -188,16 +189,82 @@ public class QuotaService {
     }
 
     public PageResult<QuotaAdjustLogView> listAdjustLogs(PageQuery query) {
-        Long total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM quota_adjust_log", Long.class);
+        return listAdjustLogs(query, null, null, null, null);
+    }
+
+    public PageResult<QuotaAdjustLogView> listAdjustLogs(PageQuery query, Long userId,
+                                                          String startDate, String endDate, String keyword) {
+        // Build WHERE clauses
+        StringBuilder where = new StringBuilder(" WHERE 1=1");
+        java.util.List<Object> countParams = new java.util.ArrayList<>();
+        java.util.List<Object> queryParams = new java.util.ArrayList<>();
+
+        if (userId != null) {
+            where.append(" AND a.user_id = ?");
+            countParams.add(userId);
+            queryParams.add(userId);
+        }
+        if (startDate != null && !startDate.isBlank()) {
+            where.append(" AND a.created_at >= ?");
+            countParams.add(startDate + " 00:00:00");
+            queryParams.add(startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isBlank()) {
+            where.append(" AND a.created_at <= ?");
+            countParams.add(endDate + " 23:59:59");
+            queryParams.add(endDate + " 23:59:59");
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            where.append(" AND (u.phone LIKE ? OR u.nickname LIKE ? OR a.reason LIKE ?)");
+            String like = "%" + keyword + "%";
+            countParams.add(like);
+            countParams.add(like);
+            countParams.add(like);
+            queryParams.add(like);
+            queryParams.add(like);
+            queryParams.add(like);
+        }
+
+        Long total = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quota_adjust_log a LEFT JOIN sys_user u ON a.user_id = u.id" + where,
+                Long.class, countParams.toArray());
+
+        queryParams.add(query.getPageSize());
+        queryParams.add(query.offset());
+
         List<QuotaAdjustLogView> logs = jdbcTemplate.query("""
-                        SELECT * FROM quota_adjust_log
-                        ORDER BY id DESC
-                        LIMIT ? OFFSET ?
-                        """, adjustLogRowMapper, query.getPageSize(), query.offset())
-                .stream()
-                .map(QuotaAdjustLogView::new)
-                .toList();
+                        SELECT a.*, u.phone AS user_phone, u.nickname AS user_nickname,
+                               op.phone AS operator_phone
+                        FROM quota_adjust_log a
+                        LEFT JOIN sys_user u ON a.user_id = u.id
+                        LEFT JOIN sys_user op ON a.operator_id = op.id
+                        """ + where + " ORDER BY a.id DESC LIMIT ? OFFSET ?",
+                (rs, rowNum) -> {
+                    QuotaAdjustLog log = new QuotaAdjustLog(
+                            rs.getLong("id"), rs.getLong("user_id"), rs.getLong("operator_id"),
+                            rs.getInt("delta"), rs.getInt("before_quota"), rs.getInt("after_quota"),
+                            rs.getString("reason"), toOffsetDateTime(rs.getTimestamp("created_at")));
+                    QuotaAdjustLogView view = new QuotaAdjustLogView(log);
+                    view.setUserPhone(rs.getString("user_phone"));
+                    view.setUserNickname(rs.getString("user_nickname"));
+                    view.setOperatorPhone(rs.getString("operator_phone"));
+                    return view;
+                }, queryParams.toArray());
+
         return PageResult.of(logs, total == null ? 0 : total, query);
+    }
+
+    public Map<String, Object> getAdjustLogStats() {
+        Map<String, Object> stats = new java.util.LinkedHashMap<>();
+        stats.put("todayCount", jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quota_adjust_log WHERE created_at >= CURDATE()", Long.class));
+        stats.put("todayDelta", jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(delta), 0) FROM quota_adjust_log WHERE created_at >= CURDATE()", Long.class));
+        stats.put("totalCount", jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quota_adjust_log", Long.class));
+        stats.put("totalDelta", jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(delta), 0) FROM quota_adjust_log", Long.class));
+        return stats;
     }
 
     @Transactional
@@ -256,16 +323,85 @@ public class QuotaService {
     }
 
     public PageResult<QuotaDeductLogView> listDeductLogs(PageQuery query) {
-        Long total = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM quota_deduct_log", Long.class);
+        return listDeductLogs(query, null, null, null, null, null);
+    }
+
+    public PageResult<QuotaDeductLogView> listDeductLogs(PageQuery query, Long userId,
+                                                          String startDate, String endDate,
+                                                          String keyword, String status) {
+        StringBuilder where = new StringBuilder(" WHERE 1=1");
+        java.util.List<Object> countParams = new java.util.ArrayList<>();
+        java.util.List<Object> queryParams = new java.util.ArrayList<>();
+
+        if (userId != null) {
+            where.append(" AND d.user_id = ?");
+            countParams.add(userId);
+            queryParams.add(userId);
+        }
+        if (startDate != null && !startDate.isBlank()) {
+            where.append(" AND d.created_at >= ?");
+            countParams.add(startDate + " 00:00:00");
+            queryParams.add(startDate + " 00:00:00");
+        }
+        if (endDate != null && !endDate.isBlank()) {
+            where.append(" AND d.created_at <= ?");
+            countParams.add(endDate + " 23:59:59");
+            queryParams.add(endDate + " 23:59:59");
+        }
+        if (keyword != null && !keyword.isBlank()) {
+            where.append(" AND (d.wechat_openid LIKE ? OR d.fail_reason LIKE ?)");
+            String like = "%" + keyword + "%";
+            countParams.add(like);
+            countParams.add(like);
+            queryParams.add(like);
+            queryParams.add(like);
+        }
+        if (status != null && !status.isBlank()) {
+            where.append(" AND d.status = ?");
+            countParams.add(status);
+            queryParams.add(status);
+        }
+
+        Long total = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quota_deduct_log d" + where,
+                Long.class, countParams.toArray());
+
+        queryParams.add(query.getPageSize());
+        queryParams.add(query.offset());
+
         List<QuotaDeductLogView> logs = jdbcTemplate.query("""
-                        SELECT * FROM quota_deduct_log
-                        ORDER BY id DESC
-                        LIMIT ? OFFSET ?
-                        """, deductLogRowMapper, query.getPageSize(), query.offset())
-                .stream()
-                .map(QuotaDeductLogView::new)
-                .toList();
+                        SELECT d.*, u.phone AS user_phone
+                        FROM quota_deduct_log d
+                        LEFT JOIN sys_user u ON d.user_id = u.id
+                        """ + where + " ORDER BY d.id DESC LIMIT ? OFFSET ?",
+                (rs, rowNum) -> {
+                    QuotaDeductLog log = new QuotaDeductLog(
+                            rs.getLong("id"), rs.getString("event_id"), rs.getLong("user_id"),
+                            rs.getString("wechat_openid"), rs.getLong("role_id"), rs.getInt("deduct_count"),
+                            rs.getObject("before_quota", Integer.class), rs.getObject("after_quota", Integer.class),
+                            rs.getString("status"), rs.getString("fail_reason"),
+                            toOffsetDateTime(rs.getTimestamp("created_at")));
+                    QuotaDeductLogView view = new QuotaDeductLogView(log);
+                    view.setUserPhone(rs.getString("user_phone"));
+                    return view;
+                }, queryParams.toArray());
+
         return PageResult.of(logs, total == null ? 0 : total, query);
+    }
+
+    public Map<String, Object> getDeductLogStats() {
+        Map<String, Object> stats = new java.util.LinkedHashMap<>();
+        stats.put("todayCount", jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quota_deduct_log WHERE created_at >= CURDATE()", Long.class));
+        stats.put("todayDeductTotal", jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(deduct_count), 0) FROM quota_deduct_log WHERE created_at >= CURDATE()", Long.class));
+        stats.put("totalCount", jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quota_deduct_log", Long.class));
+        stats.put("totalDeductTotal", jdbcTemplate.queryForObject(
+                "SELECT COALESCE(SUM(deduct_count), 0) FROM quota_deduct_log", Long.class));
+        stats.put("todayFailCount", jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM quota_deduct_log WHERE created_at >= CURDATE() AND status = 'FAILED'", Long.class));
+        return stats;
     }
 
     public PageResult<QuotaDeductLogView> listUserDeductLogs(Long userId, PageQuery query) {

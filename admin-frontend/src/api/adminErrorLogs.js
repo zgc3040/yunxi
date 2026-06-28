@@ -4,6 +4,10 @@ export function fetchErrorLogs(params = {}) {
   return http.get('/admin/error-logs', { params })
 }
 
+export function fetchErrorLogStats() {
+  return http.get('/admin/error-logs/stats')
+}
+
 export function clearErrorLogs() {
   return http.delete('/admin/error-logs')
 }

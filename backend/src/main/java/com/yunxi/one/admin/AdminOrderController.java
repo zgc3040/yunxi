@@ -34,8 +34,11 @@ public class AdminOrderController {
 
     @GetMapping
     public ApiResponse<PageResult<AdminOrderView>> listOrders(@Valid PageQuery query,
-                                                              @RequestParam(required = false) String keyword) {
-        return ApiResponse.ok(orderService.listOrders(query, keyword));
+                                                              @RequestParam(required = false) String keyword,
+                                                              @RequestParam(required = false) String status,
+                                                              @RequestParam(required = false) String startDate,
+                                                              @RequestParam(required = false) String endDate) {
+        return ApiResponse.ok(orderService.listOrders(query, keyword, status, startDate, endDate));
     }
 
     @DeleteMapping
@@ -70,9 +73,13 @@ class AdminOrderService {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    PageResult<AdminOrderView> listOrders(PageQuery query, String keyword) {
+    PageResult<AdminOrderView> listOrders(PageQuery query, String keyword, String status,
+                                         String startDate, String endDate) {
         boolean hasKeyword = keyword != null && !keyword.isBlank();
         String likePattern = hasKeyword ? "%" + keyword.trim() + "%" : null;
+        boolean hasStatus = status != null && !status.isBlank();
+        boolean hasStartDate = startDate != null && !startDate.isBlank();
+        boolean hasEndDate = endDate != null && !endDate.isBlank();
 
         String countSql = "SELECT COUNT(*) FROM user_order o LEFT JOIN sys_user u ON u.id = o.user_id "
                 + "WHERE o.is_deleted = 0 AND o.admin_hidden = 0";
@@ -89,17 +96,38 @@ class AdminOrderService {
             countSql += where;
             dataSql += where;
         }
+        if (hasStatus) {
+            String where = " AND o.pay_status = ?";
+            countSql += where;
+            dataSql += where;
+        }
+        if (hasStartDate) {
+            String where = " AND o.create_time >= ?";
+            countSql += where;
+            dataSql += where;
+        }
+        if (hasEndDate) {
+            String where = " AND o.create_time < ?";
+            countSql += where;
+            dataSql += where;
+        }
+
+        List<Object> countParams = new ArrayList<>();
+        if (hasKeyword) { countParams.add(likePattern); countParams.add(likePattern); }
+        if (hasStatus) { countParams.add(status.trim()); }
+        if (hasStartDate) { countParams.add(startDate.trim()); }
+        if (hasEndDate) { countParams.add(endDate.trim()); }
 
         Long total = jdbcTemplate.queryForObject(countSql,
-                hasKeyword ? new Object[]{likePattern, likePattern} : new Object[]{}, Long.class);
+                countParams.isEmpty() ? new Object[]{} : countParams.toArray(), Long.class);
 
         dataSql += " ORDER BY o.id DESC LIMIT ? OFFSET ?";
 
         List<Object> params = new ArrayList<>();
-        if (hasKeyword) {
-            params.add(likePattern);
-            params.add(likePattern);
-        }
+        if (hasKeyword) { params.add(likePattern); params.add(likePattern); }
+        if (hasStatus) { params.add(status.trim()); }
+        if (hasStartDate) { params.add(startDate.trim()); }
+        if (hasEndDate) { params.add(endDate.trim()); }
         params.add(query.getPageSize());
         params.add(query.offset());
 

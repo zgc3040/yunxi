@@ -12,6 +12,7 @@ import com.yunxi.one.common.api.BusinessException;
 import com.yunxi.one.common.security.UserRole;
 import com.yunxi.one.common.security.RateLimitService;
 import com.yunxi.one.invitation.InvitationService;
+import com.yunxi.one.platform.MailService;
 import com.yunxi.one.sms.SmsScene;
 import com.yunxi.one.sms.SmsSendResult;
 import com.yunxi.one.sms.SmsSender;
@@ -54,6 +55,8 @@ class AuthServiceTest {
     private SmsSender smsSender;
     @Mock
     private RateLimitService rateLimitService;
+    @Mock
+    private MailService mailService;
 
     private AuthService authService;
 
@@ -72,7 +75,7 @@ class AuthServiceTest {
         lenient().when(rateLimitService.tryAcquire(anyString(), anyInt(), any())).thenReturn(true);
 
         authService = new AuthService(properties, store, invitationService, platformConfigService, smsSender,
-                rateLimitService);
+                rateLimitService, mailService);
     }
 
     @Test
@@ -213,7 +216,7 @@ class AuthServiceTest {
         when(store.findAnyAdmin()).thenReturn(Optional.of(renamedAdmin));
         AuthProperties properties = new AuthProperties();
 
-        new AuthService(properties, store, invitationService, platformConfigService, smsSender, rateLimitService);
+        new AuthService(properties, store, invitationService, platformConfigService, smsSender, rateLimitService, mailService);
 
         verify(store, never()).ensureAdminUser(anyString(), anyString(), any(OffsetDateTime.class));
     }
@@ -225,7 +228,7 @@ class AuthServiceTest {
         AuthProperties properties = new AuthProperties();
 
         assertThatThrownBy(() -> new AuthService(
-                properties, store, invitationService, platformConfigService, smsSender, rateLimitService))
+                properties, store, invitationService, platformConfigService, smsSender, rateLimitService, mailService))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("ADMIN_PASSWORD");
     }

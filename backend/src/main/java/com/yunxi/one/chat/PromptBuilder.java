@@ -10,6 +10,7 @@ import com.yunxi.one.model.ModelRole;
 import com.yunxi.one.model.dto.ChatModelRequest;
 import com.yunxi.one.model.dto.ModelMessage;
 import com.yunxi.one.role.domain.AiRole;
+import com.yunxi.one.role.domain.UserRoleConfig;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -49,12 +50,47 @@ public class PromptBuilder {
 
     public PromptBundle build(AiRole role, UserAccount user, List<MemoryHit> memories,
                                List<ConversationTurn> recentTurns, String userContent,
-                               String imageUrl, String audioDataUrl, String videoDataUrl) {
+                               String imageUrl, String audioDataUrl, String videoDataUrl,
+                               String quotedImageUrl) {
+        return build(role, user, memories, recentTurns, userContent,
+                imageUrl, audioDataUrl, videoDataUrl, quotedImageUrl, null);
+    }
+
+    public PromptBundle build(AiRole role, UserAccount user, List<MemoryHit> memories,
+                               List<ConversationTurn> recentTurns, String userContent,
+                               String imageUrl, String audioDataUrl, String videoDataUrl,
+                               String quotedImageUrl, UserRoleConfig userCustomConfig) {
+        // Apply user custom config if present; restore after build
+        String originalPrompt = role.getSystemPrompt();
+        String originalConfig = role.getCharacterConfig();
+        if (userCustomConfig != null) {
+            if (userCustomConfig.getCustomSystemPrompt() != null
+                    && !userCustomConfig.getCustomSystemPrompt().isBlank()) {
+                role.setSystemPrompt(userCustomConfig.getCustomSystemPrompt());
+            }
+            if (userCustomConfig.getCustomCharacterConfig() != null
+                    && !userCustomConfig.getCustomCharacterConfig().isBlank()) {
+                role.setCharacterConfig(userCustomConfig.getCustomCharacterConfig());
+            }
+        }
+        try {
+            return buildInternal(role, user, memories, recentTurns, userContent,
+                    imageUrl, audioDataUrl, videoDataUrl, quotedImageUrl);
+        } finally {
+            role.setSystemPrompt(originalPrompt);
+            role.setCharacterConfig(originalConfig);
+        }
+    }
+
+    private PromptBundle buildInternal(AiRole role, UserAccount user, List<MemoryHit> memories,
+                               List<ConversationTurn> recentTurns, String userContent,
+                               String imageUrl, String audioDataUrl, String videoDataUrl,
+                               String quotedImageUrl) {
         String environmentContext = environmentContextService.currentContext();
         List<MemoryHit> trimmedMemories = new ArrayList<>(memories);
         List<ConversationTurn> trimmedTurns = new ArrayList<>(recentTurns);
         int maxPromptChars = platformConfigService.getIntConfig("chat", "maxPromptChars", maxPromptCharsDefault);
-        String systemPrompt = buildSystemPrompt(role, user, trimmedMemories, environmentContext, userContent);
+        String systemPrompt = buildSystemPrompt(role, user, trimmedMemories, environmentContext, userContent, trimmedTurns);
 
         while (roughChars(systemPrompt, userContent, trimmedTurns) > maxPromptChars
                 && (!trimmedTurns.isEmpty() || !trimmedMemories.isEmpty())) {
@@ -64,7 +100,7 @@ public class PromptBuilder {
                 trimmedMemories.sort(Comparator.comparingDouble(MemoryHit::getScore));
                 trimmedMemories.remove(0);
             }
-            systemPrompt = buildSystemPrompt(role, user, trimmedMemories, environmentContext, userContent);
+            systemPrompt = buildSystemPrompt(role, user, trimmedMemories, environmentContext, userContent, trimmedTurns);
         }
 
         List<ModelMessage> messages = new ArrayList<>();
@@ -75,7 +111,7 @@ public class PromptBuilder {
             messages.add(new ModelMessage(conv[0], conv[1]));
         }
 
-        messages.add(buildUserMessage(userContent, imageUrl, audioDataUrl, videoDataUrl));
+        messages.add(buildUserMessage(userContent, imageUrl, audioDataUrl, videoDataUrl, quotedImageUrl));
 
         ChatModelRequest request = new ChatModelRequest();
         request.setModel(resolveModelName(role.getModelName()));
@@ -105,11 +141,12 @@ public class PromptBuilder {
     }
 
     private String buildSystemPrompt(AiRole role, UserAccount user, List<MemoryHit> memories,
-                                     String environmentContext, String userContent) {
+                                     String environmentContext, String userContent,
+                                     List<ConversationTurn> recentTurns) {
         String prompt = promptRenderer.renderSystemPromptWithoutContext(role, user, memories, environmentContext);
         prompt = applyGlobalTemplate(prompt, role, userContent);
         prompt = applyYouthMode(prompt, user);
-        return applyStickerInstructions(prompt, user);
+        return applyStickerInstructions(prompt, user, recentTurns);
     }
 
     private String applyYouthMode(String systemPrompt, UserAccount user) {
@@ -124,11 +161,12 @@ public class PromptBuilder {
                 + "4. 语言风格保持友善、鼓励、正面";
     }
 
-    private String applyStickerInstructions(String systemPrompt, UserAccount user) {
+    private String applyStickerInstructions(String systemPrompt, UserAccount user,
+                                             List<ConversationTurn> recentTurns) {
         if (!user.isStickerEnabled()) {
             return systemPrompt;
         }
-        String instructions = stickerService.getStickerInstructions(user.getId());
+        String instructions = stickerService.getStickerInstructions(user.getId(), recentTurns);
         if (instructions.isEmpty()) {
             return systemPrompt;
         }
@@ -136,14 +174,22 @@ public class PromptBuilder {
     }
 
     private ModelMessage buildUserMessage(String userContent, String imageUrl,
-                                           String audioDataUrl, String videoDataUrl) {
+                                           String audioDataUrl, String videoDataUrl,
+                                           String quotedImageUrl) {
         boolean hasMedia = (imageUrl != null && !imageUrl.isBlank())
                 || (audioDataUrl != null && !audioDataUrl.isBlank())
-                || (videoDataUrl != null && !videoDataUrl.isBlank());
+                || (videoDataUrl != null && !videoDataUrl.isBlank())
+                || (quotedImageUrl != null && !quotedImageUrl.isBlank());
         if (!hasMedia) {
             return new ModelMessage(ModelRole.USER.getValue(), userContent);
         }
         List<Map<String, Object>> content = new ArrayList<>();
+        if (quotedImageUrl != null && !quotedImageUrl.isBlank()) {
+            Map<String, Object> imagePart = new LinkedHashMap<>();
+            imagePart.put("type", "image_url");
+            imagePart.put("image_url", Map.of("url", quotedImageUrl));
+            content.add(imagePart);
+        }
         if (imageUrl != null && !imageUrl.isBlank()) {
             Map<String, Object> imagePart = new LinkedHashMap<>();
             imagePart.put("type", "image_url");

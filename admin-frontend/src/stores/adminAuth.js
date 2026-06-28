@@ -2,6 +2,12 @@ import { defineStore } from 'pinia'
 
 const USER_KEY = 'yunxi_admin_user'
 
+function sanitizeUser(user) {
+  if (!user) return null
+  const { phone, ...safe } = user
+  return safe
+}
+
 function readStoredUser() {
   try {
     return JSON.parse(sessionStorage.getItem(USER_KEY) || 'null')
@@ -30,7 +36,7 @@ export const useAdminAuthStore = defineStore('adminAuth', {
     setSession(_token, user) {
       this.user = user
       sessionStorage.setItem('yunxi_admin_authenticated', '1')
-      sessionStorage.setItem(USER_KEY, JSON.stringify(user))
+      sessionStorage.setItem(USER_KEY, JSON.stringify(sanitizeUser(user)))
       sessionStorage.removeItem('yunxi_admin_token')
       localStorage.removeItem('yunxi_admin_token')
     },

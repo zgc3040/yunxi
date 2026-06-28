@@ -18,10 +18,11 @@ public class WechatChatMessage {
     private String voiceEncryptQueryParam;
     private String videoAeskey;
     private String videoEncryptQueryParam;
+    private String quotedContent;
+    private String quotedImageEncryptQueryParam;
+    private String quotedImageAeskey;
 
-    public String getAccountId() {
-        return accountId;
-    }
+    public String getAccountId() { return accountId; }
 
     public void setAccountId(String accountId) {
         this.accountId = accountId;
@@ -129,5 +130,29 @@ public class WechatChatMessage {
 
     public void setVideoEncryptQueryParam(String videoEncryptQueryParam) {
         this.videoEncryptQueryParam = videoEncryptQueryParam;
+    }
+
+    public String getQuotedContent() {
+        return quotedContent;
+    }
+
+    public void setQuotedContent(String quotedContent) {
+        this.quotedContent = quotedContent;
+    }
+
+    public String getQuotedImageEncryptQueryParam() {
+        return quotedImageEncryptQueryParam;
+    }
+
+    public void setQuotedImageEncryptQueryParam(String quotedImageEncryptQueryParam) {
+        this.quotedImageEncryptQueryParam = quotedImageEncryptQueryParam;
+    }
+
+    public String getQuotedImageAeskey() {
+        return quotedImageAeskey;
+    }
+
+    public void setQuotedImageAeskey(String quotedImageAeskey) {
+        this.quotedImageAeskey = quotedImageAeskey;
     }
 }

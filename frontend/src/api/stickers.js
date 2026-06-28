@@ -21,12 +21,19 @@ export function fetchMyPack() {
   return http.get('/user/stickers/my-pack')
 }
 
-export function uploadUserSticker(packId, file) {
+export function uploadUserSticker(packId, file, displayName) {
   const formData = new FormData()
   formData.append('file', file)
+  if (displayName) {
+    formData.append('displayName', displayName)
+  }
   return http.post(`/user/stickers/packs/${packId}/stickers`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
+}
+
+export function renameUserSticker(stickerId, displayName) {
+  return http.patch(`/user/stickers/stickers/${stickerId}`, { displayName })
 }
 
 export function deleteUserSticker(stickerId) {

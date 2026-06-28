@@ -1,12 +1,13 @@
 <script setup>
 import '../css/settings.css'
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { fetchCurrentUser, logout, sendChangePhoneSmsCode, toggleYouthMode, updateCurrentUserProfile, verifyChangePhone } from '../api/auth'
+import { fetchCurrentUser, logout, sendChangePhoneSmsCode, toggleYouthMode, updateCurrentUserProfile, verifyChangePhone, toggleStickerEnabled } from '../api/auth'
 import { resolveApiError } from '../api/http'
 import { useAuthStore } from '../stores/auth'
 import { resolveUserAvatarUrl } from '../utils/userAvatar'
+import StickerBrowser from './user/StickerBrowser.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -36,6 +37,32 @@ let countdownTimer = null
 let countdownDeadlineMs = 0
 const registeredAt = computed(() => formatDateTime(user.value.createdAt))
 const userAvatarUrl = computed(() => resolveUserAvatarUrl(user.value))
+
+// Sticker
+const showStickers = ref(false)
+const stickerEnabled = ref(false)
+const stickerDialogVisible = ref(false)
+
+watch(() => authStore.user?.stickerEnabled, (val) => {
+  if (val !== undefined) stickerEnabled.value = val
+}, { immediate: true })
+
+function openStickerDialog() {
+  stickerDialogVisible.value = true
+}
+
+async function confirmStickerToggle() {
+  const newValue = !stickerEnabled.value
+  try {
+    const res = await toggleStickerEnabled(newValue)
+    authStore.setUser(res.data)
+    stickerEnabled.value = newValue
+    ElMessage.success(newValue ? '已开启表情包回复' : '已关闭表情包回复')
+  } catch (error) {
+    ElMessage.error('操作失败')
+  }
+  stickerDialogVisible.value = false
+}
 
 async function loadSettings() {
   if (!authStore.isAuthenticated) {
@@ -228,7 +255,10 @@ onUnmounted(() => {
 
 <template>
   <main class="settings-page">
-    <header class="settings-topbar">
+    <StickerBrowser v-if="showStickers" @back="showStickers = false" />
+
+    <template v-else>
+      <header class="settings-topbar">
       <button class="settings-back" type="button" aria-label="返回我的" @click="router.push({ name: 'me' })">‹</button>
       <h1>设置</h1>
     </header>
@@ -266,6 +296,11 @@ onUnmounted(() => {
             <strong>{{ teenMode ? '已开启' : '未开启' }}</strong>
             <i>›</i>
           </button>
+          <button type="button" @click="showStickers = true">
+            <span>表情包回复</span>
+            <strong class="sticker-status-action" @click.stop="openStickerDialog">{{ stickerEnabled ? '已开启' : '未开启' }}</strong>
+            <i>›</i>
+          </button>
           <button type="button" @click="router.push({ name: 'about' })">
             <span>关于 TheOnly</span>
             <strong></strong>
@@ -301,6 +336,29 @@ onUnmounted(() => {
           </button>
           <button type="button" class="settings-dialog-save" :disabled="saving" @click="submitNickname">
             {{ saving ? '保存中' : '保存' }}
+          </button>
+        </div>
+      </el-dialog>
+
+      <el-dialog
+        v-model="stickerDialogVisible"
+        class="settings-nickname-dialog"
+        width="min(420px, calc(100vw - 32px))"
+        :show-close="false"
+        align-center
+        append-to-body
+      >
+        <div class="settings-teen-dialog-body">
+          <h3>表情包回复</h3>
+          <p v-if="!stickerEnabled">开启后 AI 会在回复中插入表情包，让对话更生动有趣。</p>
+          <p v-else>关闭后 AI 将不再使用表情包回复。</p>
+        </div>
+        <div class="settings-dialog-actions">
+          <button type="button" class="settings-dialog-cancel" @click="stickerDialogVisible = false">
+            取消
+          </button>
+          <button type="button" class="settings-dialog-save" @click="confirmStickerToggle">
+            {{ stickerEnabled ? '确认关闭' : '确认开启' }}
           </button>
         </div>
       </el-dialog>
@@ -402,6 +460,7 @@ onUnmounted(() => {
           <button class="logout-btn-confirm" type="button" @click="confirmLogout">确认退出</button>
         </div>
       </el-dialog>
+    </template>
     </template>
   </main>
 </template>

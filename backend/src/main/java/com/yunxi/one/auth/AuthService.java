@@ -14,6 +14,7 @@ import com.yunxi.one.common.api.BusinessException;
 import com.yunxi.one.common.security.RateLimitService;
 import static com.yunxi.one.common.util.StringUtils.cleanOrNull;
 import com.yunxi.one.invitation.InvitationService;
+import com.yunxi.one.platform.MailService;
 import com.yunxi.one.sms.SmsScene;
 import com.yunxi.one.sms.SmsSendResult;
 import com.yunxi.one.sms.SmsSender;
@@ -28,6 +29,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Service
 public class AuthService {
@@ -42,7 +44,11 @@ public class AuthService {
     private final AdminPlatformConfigService platformConfigService;
     private final SmsSender smsSender;
     private final RateLimitService rateLimitService;
+    private final MailService mailService;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final ConcurrentLinkedQueue<Long> recentRegistrations = new ConcurrentLinkedQueue<>();
+    private static final int SPIKE_THRESHOLD = 20;
+    private static final int SPIKE_WINDOW_MINUTES = 10;
 
     @Value("${app.admin-login.max-fail-attempts:5}")
     private int adminLoginMaxFailAttempts = 5;
@@ -51,13 +57,14 @@ public class AuthService {
 
     public AuthService(AuthProperties properties, AuthStore store, InvitationService invitationService,
                        AdminPlatformConfigService platformConfigService, SmsSender smsSender,
-                       RateLimitService rateLimitService) {
+                       RateLimitService rateLimitService, MailService mailService) {
         this.properties = properties;
         this.store = store;
         this.invitationService = invitationService;
         this.platformConfigService = platformConfigService;
         this.smsSender = smsSender;
         this.rateLimitService = rateLimitService;
+        this.mailService = mailService;
         bootstrapAdminIfNeeded();
     }
 
@@ -102,7 +109,7 @@ public class AuthService {
         OffsetDateTime expiresAt = now.plusSeconds(expireSeconds);
         store.saveSmsCode(new SmsCodeEntry(phone, code, SmsScene.LOGIN_REGISTER, expiresAt), now);
 
-        String debugCode = mockProvider || sendResult.getDebugCode() != null ? sendResult.getDebugCode() : null;
+        String debugCode = mockProvider ? sendResult.getDebugCode() : null;
         return new SendSmsCodeResponse(expireSeconds, resendInterval, debugCode);
     }
 
@@ -133,6 +140,11 @@ public class AuthService {
             throw new BusinessException(40080, "账号已封禁，请联系客服");
         }
         store.updateLastLoginAt(user.getId(), now);
+
+        // 用户激增检测
+        if (newUser) {
+            checkUserSpike();
+        }
 
         UserQuota quota = store.ensureQuota(user.getId(), defaultTrialTokenQuota());
         String token = UUID.randomUUID().toString().replace("-", "");
@@ -291,7 +303,7 @@ public class AuthService {
         OffsetDateTime expiresAt = now.plusSeconds(expireSeconds);
         store.saveSmsCode(new SmsCodeEntry(phone, code, SmsScene.BIND_NEW_PHONE, expiresAt), now);
 
-        String debugCode = mockProvider || sendResult.getDebugCode() != null ? sendResult.getDebugCode() : null;
+        String debugCode = mockProvider ? sendResult.getDebugCode() : null;
         return new SendSmsCodeResponse(expireSeconds, resendInterval, debugCode);
     }
 
@@ -376,5 +388,19 @@ public class AuthService {
             throw new BusinessException(40000, message);
         }
         return cleaned;
+    }
+
+    private void checkUserSpike() {
+        long now = System.currentTimeMillis();
+        long windowStart = now - (long) SPIKE_WINDOW_MINUTES * 60 * 1000;
+        recentRegistrations.add(now);
+        // 清理窗口外的记录
+        while (!recentRegistrations.isEmpty() && recentRegistrations.peek() < windowStart) {
+            recentRegistrations.poll();
+        }
+        int count = recentRegistrations.size();
+        if (count >= SPIKE_THRESHOLD) {
+            mailService.sendUserSpikeAlert(count, SPIKE_WINDOW_MINUTES);
+        }
     }
 }

@@ -19,6 +19,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     private final ObjectMapper objectMapper;
     private final RateLimitService rateLimitService;
     private final MembershipService membershipService;
+    private final IpBanService ipBanService;
 
     @Value("${app.rate-limit.ip-requests-per-minute:300}")
     private int ipRequestsPerMinute;
@@ -36,10 +37,11 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     private int adminLoginIpAttemptsPerTenMinutes;
 
     public RateLimitInterceptor(ObjectMapper objectMapper, RateLimitService rateLimitService,
-                                 MembershipService membershipService) {
+                                 MembershipService membershipService, IpBanService ipBanService) {
         this.objectMapper = objectMapper;
         this.rateLimitService = rateLimitService;
         this.membershipService = membershipService;
+        this.ipBanService = ipBanService;
     }
 
     @Override
@@ -52,28 +54,45 @@ public class RateLimitInterceptor implements HandlerInterceptor {
         }
 
         String ip = normalizeAddress(request.getRemoteAddr());
+
+        // IP 封禁检查（最高优先级）
+        if (ipBanService.isBanned(ip)) {
+            response.setStatus(403);
+            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.getWriter().write(objectMapper.writeValueAsString(
+                    ApiResponse.error(40310, "您的 IP 已被封禁")));
+            return false;
+        }
+
         if (!allow("global:ip:" + ip, ipRequestsPerMinute, Duration.ofMinutes(1), response)) {
+            ipBanService.recordViolationAndMaybeAutoBan(ip);
             return false;
         }
         if (uri.startsWith("/api/public/")
                 && !allow("public:ip:" + ip, publicRequestsPerMinute, Duration.ofMinutes(1), response)) {
+            ipBanService.recordViolationAndMaybeAutoBan(ip);
             return false;
         }
         if ("POST".equalsIgnoreCase(method) && "/api/user/auth/sms-code".equals(uri)
                 && !allow("sms:ip:" + ip, 10, Duration.ofMinutes(10), response)) {
+            ipBanService.recordViolationAndMaybeAutoBan(ip);
             return false;
         }
         if ("GET".equalsIgnoreCase(method) && uri.startsWith("/api/public/captcha")
                 && !allow("captcha:ip:" + ip, 10, Duration.ofMinutes(5), response)) {
+            ipBanService.recordViolationAndMaybeAutoBan(ip);
             return false;
         }
         if ("POST".equalsIgnoreCase(method) && "/api/user/auth/login".equals(uri)
                 && !allow("login:ip:" + ip, 20, Duration.ofMinutes(10), response)) {
+            ipBanService.recordViolationAndMaybeAutoBan(ip);
             return false;
         }
         if ("POST".equalsIgnoreCase(method) && "/api/admin/auth/login".equals(uri)
                 && !allow("admin-login:ip:" + ip, adminLoginIpAttemptsPerTenMinutes,
                 Duration.ofMinutes(10), response)) {
+            ipBanService.recordViolationAndMaybeAutoBan(ip);
             return false;
         }
 

@@ -103,13 +103,34 @@ public class AdminUserController {
     }
 
     @GetMapping("/quota-adjustments")
-    public ApiResponse<PageResult<QuotaAdjustLogView>> listAdjustLogs(@Valid PageQuery query) {
-        return ApiResponse.ok(quotaService.listAdjustLogs(query));
+    public ApiResponse<PageResult<QuotaAdjustLogView>> listAdjustLogs(
+            @Valid PageQuery query,
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String keyword) {
+        return ApiResponse.ok(quotaService.listAdjustLogs(query, userId, startDate, endDate, keyword));
+    }
+
+    @GetMapping("/quota-adjustments/stats")
+    public ApiResponse<Map<String, Object>> adjustLogStats() {
+        return ApiResponse.ok(quotaService.getAdjustLogStats());
     }
 
     @GetMapping("/quota-deductions")
-    public ApiResponse<PageResult<QuotaDeductLogView>> listDeductLogs(@Valid PageQuery query) {
-        return ApiResponse.ok(quotaService.listDeductLogs(query));
+    public ApiResponse<PageResult<QuotaDeductLogView>> listDeductLogs(
+            @Valid PageQuery query,
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String startDate,
+            @RequestParam(required = false) String endDate,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String status) {
+        return ApiResponse.ok(quotaService.listDeductLogs(query, userId, startDate, endDate, keyword, status));
+    }
+
+    @GetMapping("/quota-deductions/stats")
+    public ApiResponse<Map<String, Object>> deductLogStats() {
+        return ApiResponse.ok(quotaService.getDeductLogStats());
     }
 
     @DeleteMapping("/quota-adjustments")

@@ -264,6 +264,19 @@ public final class WechatILinkDtos {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class RefMessage {
+        @JsonProperty("title")
+        private String title;
+        @JsonProperty("message_item")
+        private MessageItem messageItem;
+
+        public String getTitle() { return title; }
+        public void setTitle(String title) { this.title = title; }
+        public MessageItem getMessageItem() { return messageItem; }
+        public void setMessageItem(MessageItem messageItem) { this.messageItem = messageItem; }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class MessageItem {
         private Integer type;
         @JsonProperty("text_item")
@@ -274,6 +287,8 @@ public final class WechatILinkDtos {
         private VoiceItem voiceItem;
         @JsonProperty("video_item")
         private VideoItem videoItem;
+        @JsonProperty("ref_msg")
+        private RefMessage refMessage;
 
         public Integer getType() {
             return type;
@@ -313,6 +328,14 @@ public final class WechatILinkDtos {
 
         public void setVideoItem(VideoItem videoItem) {
             this.videoItem = videoItem;
+        }
+
+        public RefMessage getRefMessage() {
+            return refMessage;
+        }
+
+        public void setRefMessage(RefMessage refMessage) {
+            this.refMessage = refMessage;
         }
     }
 

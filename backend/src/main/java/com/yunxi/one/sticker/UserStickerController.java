@@ -76,6 +76,16 @@ public class UserStickerController {
         return ApiResponse.ok(userStickerService.uploadSticker(currentUserId(), packId, file, displayName));
     }
 
+    @PatchMapping("/stickers/{stickerId}")
+    public ApiResponse<Void> renameSticker(@PathVariable Long stickerId, @RequestBody Map<String, String> body) {
+        String displayName = body.getOrDefault("displayName", "").trim();
+        if (displayName.isBlank()) {
+            throw new BusinessException(40400, "名称不能为空");
+        }
+        userStickerService.renameSticker(currentUserId(), stickerId, displayName);
+        return ApiResponse.ok();
+    }
+
     @DeleteMapping("/stickers/{stickerId}")
     public ApiResponse<Void> deleteSticker(@PathVariable Long stickerId) {
         userStickerService.deleteSticker(currentUserId(), stickerId);

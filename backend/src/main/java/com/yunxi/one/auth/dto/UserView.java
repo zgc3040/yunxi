@@ -55,6 +55,10 @@ public class UserView {
     }
 
     public String getPhone() {
+        return maskPhone(phone);
+    }
+
+    public String getRawPhone() {
         return phone;
     }
 
@@ -102,5 +106,10 @@ public class UserView {
 
     private static String cleanMembershipStatus(String membershipStatus) {
         return membershipStatus == null || membershipStatus.isBlank() ? "非会员" : membershipStatus.trim();
+    }
+
+    private static String maskPhone(String phone) {
+        if (phone == null || phone.length() < 7) return phone;
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
     }
 }

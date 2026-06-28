@@ -9,6 +9,8 @@ const total = ref(0)
 const loading = ref(false)
 const selectedRows = ref([])
 const keyword = ref('')
+const statusFilter = ref('')
+const dateRange = ref([])
 const page = reactive({ page: 1, pageSize: 20 })
 
 const hasSelection = computed(() => selectedRows.value.length > 0)
@@ -22,6 +24,11 @@ async function loadOrders() {
     const params = { ...page }
     if (keyword.value.trim()) {
       params.keyword = keyword.value.trim()
+    }
+    if (statusFilter.value) params.status = statusFilter.value
+    if (dateRange.value && dateRange.value.length === 2) {
+      params.startDate = dateRange.value[0]
+      params.endDate = dateRange.value[1]
     }
     const response = await fetchAdminOrders(params)
     if (generation !== loadGeneration) return
@@ -43,6 +50,8 @@ function handleSearch() {
 
 function handleReset() {
   keyword.value = ''
+  statusFilter.value = ''
+  dateRange.value = []
   page.page = 1
   selectedRows.value = []
   loadOrders()
@@ -123,11 +132,26 @@ async function clearAllPending() {
         <h2>订单管理</h2>
       </div>
       <div class="table-header-actions">
+        <el-select v-model="statusFilter" placeholder="支付状态" clearable style="width: 120px">
+          <el-option label="全部" value="" />
+          <el-option label="已支付" value="PAID" />
+          <el-option label="待支付" value="PENDING" />
+          <el-option label="已取消" value="CANCELLED" />
+        </el-select>
+        <el-date-picker
+          v-model="dateRange"
+          type="daterange"
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          value-format="YYYY-MM-DD"
+          style="margin-left: 8px; width: 260px"
+        />
         <el-input
           v-model="keyword"
           placeholder="搜索手机号 / 订单号"
           clearable
-          style="width: 240px"
+          style="width: 240px; margin-left: 8px"
           @clear="handleReset"
           @keyup.enter="handleSearch"
         >

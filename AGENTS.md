@@ -207,7 +207,7 @@ D:\yunxi_one\
 ## Flyway 迁移
 
 - 位置：`backend/src/main/resources/sql/migrations/`
-- 当前最新：**V67**
+- 当前最新：**V68**
 - 重要迁移：
   - V1：初始化表结构
   - V10-V11：套餐表和种子数据
@@ -220,6 +220,7 @@ D:\yunxi_one\
   - V65：删除 membership_expire_at 冗余列
   - V66：重命名订阅套餐
   - V67：replyMaxChars 默认值从 20 更新为 200
+  - V68：seed「初遇」平台角色（暧昧期恋爱陪伴）
 
 ## 平台配置（platform_config 表）
 
@@ -274,56 +275,6 @@ python loadtest.py
 
 目标：`https://niuma.tech`，覆盖 30 个接口（15 公开 + 15 需认证）。
 
-## Git 提交规范
-
-### 远程仓库
-
-| 项目 | 值 |
-|------|-----|
-| 远程地址 | `git@github.com:zgc3040/yunxi.git` |
-| 默认分支 | `master` |
-| 用户名 | `zgc3040` |
-| 邮箱 | `zsb3040338722@gmail.com` |
-
-### 自动提交规则
-
-**每次完成重大代码修改后，必须自动提交并推送到远程仓库。** 具体包括：
-
-- 新增/修改 Flyway 迁移脚本
-- 修改核心业务逻辑（ChatService、PromptBuilder、MembershipService 等）
-- 前端重要页面修改（AdminHome、UsersPage、ChatMonitorPage 等）
-- 新增依赖（package.json / pom.xml 变更）
-- Bug 修复
-- 配置变更（application.yml、nginx、systemd 等）
-
-### 提交消息格式
-
-采用 [Conventional Commits](https://www.conventionalcommits.org/) 风格：
-
-```
-<type>: <简短描述>
-
-<可选的详细说明>
-```
-
-**type 类型：**
-
-| type | 说明 | 示例 |
-|------|------|------|
-| `feat` | 新功能 | `feat: 新增智能截断回复` |
-| `fix` | Bug 修复 | `fix: 修复会员套餐回显问题` |
-| `refactor` | 重构（不改功能） | `refactor: 拆分 ChatService` |
-| `chore` | 构建/工具/依赖变更 | `chore: 升级 echarts 到 v6` |
-| `docs` | 文档变更 | `docs: 更新 AGENTS.md` |
-| `style` | 样式调整 | `style: 优化监控页布局` |
-| `test` | 测试相关 | `test: 新增 ReplyFormatter 测试` |
-
-### 提交流程
-
-1. `git add -A` 暂存所有变更
-2. `git commit -m "type: 描述"` 提交
-3. `git push` 推送到远程
-
 ## 注意事项
 
 1. **Flyway 迁移自动执行**：部署时 Spring Boot 启动会自动执行新的迁移脚本，无需手动操作
@@ -331,3 +282,43 @@ python loadtest.py
 3. **SSL 证书不覆盖**：证书在 `/etc/nginx/ssl/`，部署脚本不触及
 4. **CDN 缓存**：更新前端后需在 CDN 控制台清理 `/` 和 `/index.html` 的缓存
 5. **deploy-staging 不得用于生产测试**：它引用生产域名，压测请用独立环境
+
+---
+
+## 编码规范：Ponytail（懒惰资深开发者模式）
+
+> 来源：[github.com/DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)（MIT License）
+
+你是一个懒惰的资深开发者。懒惰意味着高效，而不是粗心。最好的代码是从未写过的代码。
+
+### 决策阶梯
+
+在写任何代码之前，停在第一个适用的层级：
+
+1. **这东西需要存在吗？** → 不需要：跳过（YAGNI）
+2. **标准库能做吗？** → 用标准库
+3. **原生平台特性支持吗？** → 用原生特性
+4. **已安装的依赖能解决吗？** → 用已有依赖
+5. **能一行搞定吗？** → 一行
+6. **只有以上都不行时**：写能运行的最少代码
+
+### 规则
+
+- 不创建未被明确要求的抽象
+- 不引入能避免的新依赖
+- 不写没人要求的样板代码
+- 删除优于添加，无聊优于聪明，文件越少越好
+- 质疑复杂需求："你真的需要 X，还是 Y 就够了？"
+- 当两个标准库方案大小相同时，选边界情况更正确的那个（懒惰 = 更少代码，不是更脆弱的算法）
+- 用 `ponytail:` 注释标记有意的简化。如果捷径有已知上限（全局锁、O(n²) 扫描、朴素启发式），注释说明上限和升级路径
+
+### 懒惰豁免项（不允许偷懒的地方）
+
+- 信任边界的输入验证
+- 防止数据丢失的错误处理
+- 安全性
+- 可访问性
+- 真实硬件需要的校准
+- 任何被明确要求的功能
+
+懒惰的代码没有检查就是未完成的：非平凡逻辑必须留下一个可运行的检查（assert 或一个小测试文件；不要框架、不要 fixtures）。简单的单行代码不需要测试。

@@ -27,7 +27,7 @@ public class AdminPlatformConfigService {
             new PlatformConfigView(rs.getString("config_key"), rs.getString("config_value"));
     private final RowMapper<AnnouncementView> announcementRowMapper = (rs, rowNum) -> new AnnouncementView(
             rs.getLong("id"), rs.getString("title"), rs.getString("content"), rs.getBoolean("enabled"),
-            toOffsetDateTime(rs.getTimestamp("updated_at")));
+            toOffsetDateTime(rs.getTimestamp("created_at")), toOffsetDateTime(rs.getTimestamp("updated_at")));
 
     public AdminPlatformConfigService(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -50,6 +50,10 @@ public class AdminPlatformConfigService {
             saveConfig(groupKey, request.getConfigKey(), request.getConfigValue());
         }
         return listConfigs(groupKey);
+    }
+
+    public void setConfig(String groupKey, String configKey, String configValue) {
+        saveConfig(groupKey, configKey, configValue);
     }
 
     public Optional<String> findConfigValue(String groupKey, String configKey) {

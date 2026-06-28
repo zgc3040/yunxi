@@ -28,7 +28,10 @@ public class ReplyFormatter {
         }
         int maxChars = Math.max(10, Math.min(1000,
                 platformConfigService.getIntConfig("chat", "replyMaxChars", 80)));
-        return smartTruncate(reply.trim(), maxChars);
+        reply = reply.trim();
+        // 去掉中文句子末尾多余的逗号（AI 有时会在短句结尾加逗号而非句号）
+        reply = reply.replaceAll("，(?=[\\n\\r]|$)", "。");
+        return smartTruncate(reply, maxChars);
     }
 
     public List<String> splitBubbles(String reply) {
@@ -68,11 +71,12 @@ public class ReplyFormatter {
             if (item == null) continue;
             if (item.length() > 20 && (item.contains("，") || item.contains(","))) {
                 for (String sub : item.split("(?<=[，,])")) {
-                    String subItem = cleanOrNull(sub);
+                    String subItem = cleanOrNull(sub.replaceAll("[，。,]+$", ""));
                     if (subItem != null) sentences.add(subItem);
                 }
             } else {
-                sentences.add(item);
+                String cleaned = item.replaceAll("[，。,]+$", "");
+                if (cleanOrNull(cleaned) != null) sentences.add(cleaned);
             }
         }
         return sentences.isEmpty() ? List.of(reply) : sentences;

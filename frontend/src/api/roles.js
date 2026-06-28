@@ -31,3 +31,15 @@ export function uploadRoleAvatar(file) {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
 }
+
+export function fetchUserRoleConfig(roleKey) {
+  return http.get(`/user/roles/${roleKey}/custom-config`)
+}
+
+export function saveUserRoleConfig(roleKey, payload) {
+  return http.put(`/user/roles/${roleKey}/custom-config`, payload)
+}
+
+export function resetUserRoleConfig(roleKey) {
+  return http.delete(`/user/roles/${roleKey}/custom-config`)
+}

@@ -13,6 +13,7 @@ const links = [
   { label: '安全性合规', to: '/security' },
   { label: '用户协议', to: '/terms' },
   { label: '隐私政策', to: '/privacy' },
+  { label: '用户须知', to: '/notice' },
   { label: '联系我们', to: '/contact' },
 ]
 </script>

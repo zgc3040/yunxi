@@ -11,7 +11,7 @@ const route = useRoute()
 const router = useRouter()
 const loading = ref(false)
 const content = ref({ title: '', content: '' })
-const contentTypeMap = { privacy: 'privacy', terms: 'terms', security: 'security', faq: 'faq', contact: 'contact' }
+const contentTypeMap = { privacy: 'privacy', terms: 'terms', security: 'security', faq: 'faq', notice: 'notice' }
 const contentType = computed(() => contentTypeMap[route.name] || route.name)
 
 async function loadContent() {

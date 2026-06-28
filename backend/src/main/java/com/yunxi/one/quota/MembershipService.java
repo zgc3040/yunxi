@@ -112,6 +112,33 @@ public class MembershipService {
                 toTimestamp(now), toTimestamp(now));
     }
 
+    public int getMemoryRecallLimit(Long userId) {
+        Integer validityDays = jdbcTemplate.query("""
+                SELECT mp.validity_days
+                FROM user_order o
+                JOIN membership_plan mp ON mp.is_deleted = 0 AND (
+                    (o.package_type REGEXP '^[0-9]+$' AND mp.id = CAST(o.package_type AS UNSIGNED))
+                    OR mp.plan_name = o.package_type)
+                WHERE o.user_id = ? AND o.pay_status = 'PAID' AND o.is_deleted = 0
+                  AND (o.expire_time IS NULL OR o.expire_time > NOW(3))
+                ORDER BY o.expire_time IS NULL DESC, o.expire_time DESC, o.id DESC
+                LIMIT 1
+                """, (rs, rowNum) -> rs.getObject("validity_days", Integer.class), userId)
+                .stream().findFirst().orElse(null);
+        if (validityDays == null) {
+            return intConfig("memoryRecallFreeTier", 5);
+        }
+        if (validityDays >= 365) {
+            return intConfig("memoryRecallYearlyTier", 15);
+        }
+        return intConfig("memoryRecallMonthlyTier", 10);
+    }
+
+    private int intConfig(String key, int fallback) {
+        return platformConfigService.findConfigValue("chat", key)
+                .map(Integer::parseInt).orElse(fallback);
+    }
+
     public int countActiveMembers() {
         Integer count = jdbcTemplate.queryForObject("""
                 SELECT COUNT(DISTINCT user_id) FROM user_order

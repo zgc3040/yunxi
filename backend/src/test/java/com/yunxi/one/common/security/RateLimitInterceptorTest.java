@@ -19,14 +19,17 @@ class RateLimitInterceptorTest {
 
     private RateLimitService service;
     private MembershipService membershipService;
+    private IpBanService ipBanService;
     private RateLimitInterceptor interceptor;
 
     @BeforeEach
     void setUp() {
         service = mock(RateLimitService.class);
         membershipService = mock(MembershipService.class);
+        ipBanService = mock(IpBanService.class);
         when(service.tryAcquire(anyString(), anyInt(), any(Duration.class))).thenReturn(true);
-        interceptor = new RateLimitInterceptor(new ObjectMapper(), service, membershipService);
+        when(ipBanService.isBanned(anyString())).thenReturn(false);
+        interceptor = new RateLimitInterceptor(new ObjectMapper(), service, membershipService, ipBanService);
         ReflectionTestUtils.setField(interceptor, "ipRequestsPerMinute", 300);
         ReflectionTestUtils.setField(interceptor, "userRequestsPerMinute", 480);
         ReflectionTestUtils.setField(interceptor, "vipRequestsPerMinute", 960);

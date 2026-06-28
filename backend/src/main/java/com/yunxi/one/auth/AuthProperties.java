@@ -255,6 +255,7 @@ public class AuthProperties {
     public static class AiModel {
         private String baseUrl = "https://api.openai.com";
         private String apiKey = "";
+        private String extraApiKeys = "";
         private String defaultModel = "gpt-4o-mini";
         private String embeddingModel = "text-embedding-3-small";
         private int connectTimeoutSeconds = 10;
@@ -278,6 +279,14 @@ public class AuthProperties {
 
         public void setApiKey(String apiKey) {
             this.apiKey = apiKey;
+        }
+
+        public String getExtraApiKeys() {
+            return extraApiKeys;
+        }
+
+        public void setExtraApiKeys(String extraApiKeys) {
+            this.extraApiKeys = extraApiKeys;
         }
 
         public String getDefaultModel() {

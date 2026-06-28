@@ -1,6 +1,7 @@
 package com.yunxi.one.payment;
 
 import com.wechat.pay.java.service.payments.model.Transaction;
+import com.yunxi.one.platform.MailService;
 import com.yunxi.one.subscription.SubscriptionService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -24,10 +25,13 @@ public class WxPayCallbackController {
 
     private final WxPayService wxPayService;
     private final SubscriptionService subscriptionService;
+    private final MailService mailService;
 
-    public WxPayCallbackController(WxPayService wxPayService, SubscriptionService subscriptionService) {
+    public WxPayCallbackController(WxPayService wxPayService, SubscriptionService subscriptionService,
+                                    MailService mailService) {
         this.wxPayService = wxPayService;
         this.subscriptionService = subscriptionService;
+        this.mailService = mailService;
     }
 
     /**
@@ -86,6 +90,7 @@ public class WxPayCallbackController {
             return ResponseEntity.ok("{\"code\":\"SUCCESS\",\"message\":\"OK\"}");
         } catch (Exception e) {
             log.error("WeChat Pay notify processing failed", e);
+            mailService.sendPaymentAlert("微信支付", null, "回调处理失败", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("{\"code\":\"FAIL\",\"message\":\"Internal error\"}");
         }

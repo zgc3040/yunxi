@@ -3,15 +3,22 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   createCustomRole,
   deleteCustomRole,
-  fetchCustomRoleForEdit,
   fetchRoleDetail,
   fetchRoles,
+  fetchUserRoleConfig,
+  saveUserRoleConfig,
   updateCustomRole,
 } from '../api/roles'
 import { resolveApiError } from '../api/http'
+import { useCachedFetch } from './useCachedFetch'
 
 export function useRoleWorkspace({ isLoggedIn, goLogin, onBind }) {
-  const roles = ref([])
+  const rolesCache = useCachedFetch({
+    key: 'yunxi_roles',
+    fetcher: fetchRoles,
+    ttl: 30 * 60 * 1000,
+  })
+  const roles = rolesCache.data  // ref, 共享同一引用
   const selectedRole = ref(null)
   const loadingRoles = ref(false)
   const detailVisible = ref(false)
@@ -20,19 +27,26 @@ export function useRoleWorkspace({ isLoggedIn, goLogin, onBind }) {
   const editingCustomRoleId = ref(null)
   const roleCategory = ref('platform')
   const customRoleForm = ref(createEmptyCustomRole())
+  const editMode = ref(false)
+  const savingRoleEdit = ref(false)
 
   let detailGeneration = 0
   let editGeneration = 0
 
-  const platformRoles = computed(() => roles.value.filter((role) => !role.ownedByCurrentUser))
-  const myRoles = computed(() => roles.value.filter((role) => role.ownedByCurrentUser))
+  const platformRoles = computed(() => (roles.value || []).filter((role) => !role.ownedByCurrentUser))
+  const myRoles = computed(() => (roles.value || []).filter((role) => role.ownedByCurrentUser))
   const roleProfile = computed(() => resolveRoleProfile(selectedRole.value))
 
   async function loadRoles() {
+    if (rolesCache.data.value && rolesCache.data.value.length) {
+      // 有缓存，先用缓存，后台静默刷新
+      rolesCache.load()
+      return
+    }
+    // 无缓存，显示 loading
     loadingRoles.value = true
     try {
-      const response = await fetchRoles()
-      roles.value = response.data
+      await rolesCache.load()
     } catch (error) {
       ElMessage.error(resolveApiError(error, '角色加载失败'))
     } finally {
@@ -46,11 +60,94 @@ export function useRoleWorkspace({ isLoggedIn, goLogin, onBind }) {
       const response = await fetchRoleDetail(role.roleKey)
       if (generation !== detailGeneration) return
       selectedRole.value = { ...role, ...response.data }
+      // 如果是平台角色，加载用户的自定义配置
+      await mergeUserRoleConfig(selectedRole.value, generation, 'detail')
+      editMode.value = false
       detailVisible.value = true
     } catch (error) {
       if (generation !== detailGeneration) return
       ElMessage.error(resolveApiError(error, '角色详情加载失败'))
     }
+  }
+
+  async function openEditRole(role) {
+    if (!isLoggedIn.value) { goLogin(); return }
+    const generation = ++editGeneration
+    try {
+      const response = await fetchRoleDetail(role.roleKey)
+      if (generation !== editGeneration) return
+      selectedRole.value = { ...role, ...response.data }
+      // 如果是平台角色，加载用户的自定义配置
+      await mergeUserRoleConfig(selectedRole.value, generation, 'edit')
+      editMode.value = true
+      detailVisible.value = true
+    } catch (error) {
+      if (generation !== editGeneration) return
+      ElMessage.error(resolveApiError(error, '角色详情加载失败'))
+    }
+  }
+
+  // 加载平台角色的用户自定义配置并合并到 selectedRole
+  async function mergeUserRoleConfig(role, generation, source) {
+    if (role?.ownedByCurrentUser) return
+    try {
+      const res = await fetchUserRoleConfig(role.roleKey)
+      // 只检查对应调用来源的计数器，防止跨类型竞态
+      const counter = source === 'edit' ? editGeneration : detailGeneration
+      if (generation !== counter) return
+      const config = res.data
+      if (config?.hasCustomConfig && config.customCharacterConfig) {
+        let charConfig = {}
+        try { charConfig = JSON.parse(config.customCharacterConfig) } catch {}
+        // 用用户的自定义值覆盖
+        for (const key of Object.keys(charConfig)) {
+          if (charConfig[key]) role[key] = charConfig[key]
+        }
+      }
+    } catch { /* no user config */ }
+  }
+
+  async function saveRoleEdit(editedFields) {
+    if (!isLoggedIn.value) { goLogin(); return }
+    savingRoleEdit.value = true
+    try {
+      if (selectedRole.value?.ownedByCurrentUser) {
+        await updateCustomRole(selectedRole.value.roleKey, editedFields)
+      } else {
+        // Platform role — save as user-level custom config
+        let existing = null
+        try {
+          const res = await fetchUserRoleConfig(selectedRole.value.roleKey)
+          existing = res.data
+        } catch { /* no existing config */ }
+
+        let charConfig = {}
+        if (existing?.customCharacterConfig) {
+          try { charConfig = JSON.parse(existing.customCharacterConfig) } catch {}
+        }
+        charConfig = { ...charConfig, ...editedFields }
+        await saveUserRoleConfig(selectedRole.value.roleKey, {
+          customSystemPrompt: existing?.customSystemPrompt || '',
+          customCharacterConfig: JSON.stringify(charConfig),
+        })
+      }
+      ElMessage.success('保存成功')
+      // 更新 selectedRole，这样回到查看模式时显示新值
+      if (selectedRole.value) {
+        Object.assign(selectedRole.value, editedFields)
+      }
+      editMode.value = false
+      rolesCache.invalidate()
+      await loadRoles()
+    } catch (error) {
+      handleAuditError(error, '保存失败')
+    } finally {
+      savingRoleEdit.value = false
+    }
+  }
+
+  function cancelRoleEdit() {
+    editMode.value = false
   }
 
   function handleBindFromDetail(role) {
@@ -63,27 +160,6 @@ export function useRoleWorkspace({ isLoggedIn, goLogin, onBind }) {
     editingCustomRoleId.value = null
     customRoleForm.value = createEmptyCustomRole()
     customDialogVisible.value = true
-  }
-
-  async function openEditCustomRole(role) {
-    if (!isLoggedIn.value) { goLogin(); return }
-    const generation = ++editGeneration
-    try {
-      const { data: detail } = await fetchCustomRoleForEdit(role.roleKey)
-      if (generation !== editGeneration) return
-      editingCustomRoleId.value = role.roleKey
-      customRoleForm.value = {
-        name: detail.name || '', avatarUrl: detail.avatarUrl || '', description: detail.description || '',
-        tags: (detail.tags || []).join(','), personality: detail.personality || '',
-        background: detail.background || '', relationship: detail.relationship || '',
-        speakingStyle: detail.speakingStyle || '', boundaries: detail.boundaries || '',
-        activeMessageEnabled: Boolean(detail.activeMessageEnabled),
-      }
-      customDialogVisible.value = true
-    } catch (error) {
-      if (generation !== editGeneration) return
-      ElMessage.error(resolveApiError(error, '角色详情加载失败'))
-    }
   }
 
   async function saveCustomRole() {
@@ -127,7 +203,9 @@ export function useRoleWorkspace({ isLoggedIn, goLogin, onBind }) {
   return {
     roles, selectedRole, loadingRoles, detailVisible, customDialogVisible, savingCustomRole,
     editingCustomRoleId, roleCategory, customRoleForm, platformRoles, myRoles, roleProfile,
-    loadRoles, openRole, handleBindFromDetail, openCreateCustomRole, openEditCustomRole,
+    editMode, savingRoleEdit,
+    loadRoles, openRole, openEditRole, saveRoleEdit, cancelRoleEdit,
+    handleBindFromDetail, openCreateCustomRole,
     saveCustomRole, removeCustomRole,
   }
 }

@@ -19,10 +19,14 @@ export default defineConfig({
         changeOrigin: true,
       },
       '/avatar': {
-        target: 'https://api.dicebear.com/9.x',
+        target: 'https://niuma.tech',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/avatar/, ''),
-        secure: false,
+        secure: true,
+      },
+      '/uploads': {
+        target: 'https://niuma.tech',
+        changeOrigin: true,
+        secure: true,
       },
     },
   },

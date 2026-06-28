@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { fetchChatMonitorStats } from '../../api/adminMonitor'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
@@ -13,6 +13,23 @@ const loading = ref(true)
 const refreshing = ref(false)
 const stats = ref({})
 let timer = null
+const refreshInterval = ref(10)
+const intervalOptions = [
+  { label: '5 秒', value: 5 },
+  { label: '10 秒', value: 10 },
+  { label: '30 秒', value: 30 },
+  { label: '60 秒', value: 60 },
+  { label: '手动', value: 0 }
+]
+
+function startTimer() {
+  if (timer) clearInterval(timer)
+  if (refreshInterval.value > 0) {
+    timer = setInterval(() => loadStats(true), refreshInterval.value * 1000)
+  }
+}
+
+watch(refreshInterval, () => startTimer())
 
 async function loadStats(isRefresh = false) {
   if (isRefresh) refreshing.value = true
@@ -180,7 +197,7 @@ const trendSummary = computed(() => {
 
 onMounted(() => {
   loadStats()
-  timer = setInterval(() => loadStats(true), 10000)
+  startTimer()
 })
 onUnmounted(() => { if (timer) clearInterval(timer) })
 </script>
@@ -194,7 +211,9 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <span class="cm-refresh-dot" :class="{ spin: refreshing }">⟳</span>
-        <span style="font-size:12px;color:#909399">每 10 秒自动刷新</span>
+        <el-select v-model="refreshInterval" size="small" style="width:90px">
+          <el-option v-for="opt in intervalOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
+        </el-select>
       </div>
     </div>
 

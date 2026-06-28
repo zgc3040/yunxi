@@ -5,6 +5,7 @@ import static com.yunxi.one.common.util.StringUtils.cleanOrEmpty;
 import com.yunxi.one.common.security.UrlSafetyValidator;
 import com.yunxi.one.model.ActiveModelService;
 import com.yunxi.one.model.ModelConfig;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -54,15 +55,19 @@ public class AdminChatModelService {
             jdbcTemplate.update("UPDATE ai_chat_model SET default_model = 0");
         }
         KeyHolder keyHolder = new GeneratedKeyHolder();
-        jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement("""
-                    INSERT INTO ai_chat_model(model_key, display_name, provider, base_url, enabled, default_model,
-                        api_key, created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, Statement.RETURN_GENERATED_KEYS);
-            fillStatement(statement, request, now);
-            return statement;
-        }, keyHolder);
+        try {
+            jdbcTemplate.update(connection -> {
+                PreparedStatement statement = connection.prepareStatement("""
+                        INSERT INTO ai_chat_model(model_key, display_name, provider, base_url, enabled, default_model,
+                            api_key, created_at, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """, Statement.RETURN_GENERATED_KEYS);
+                fillStatement(statement, request, now);
+                return statement;
+            }, keyHolder);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(40091, "模型标识「" + cleanOrEmpty(request.getModelKey()) + "」已存在，请使用不同的标识");
+        }
         activeModelService.refreshModelPool();
         return findById(keyHolder.getKey().longValue());
     }

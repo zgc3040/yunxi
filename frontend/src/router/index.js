@@ -80,6 +80,11 @@ const routes = [
     component: LegalPage,
   },
   {
+    path: '/notice',
+    name: 'notice',
+    component: LegalPage,
+  },
+  {
     path: '/contact',
     name: 'contact',
     component: ContactPage,

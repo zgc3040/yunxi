@@ -28,8 +28,16 @@ export function fetchQuotaAdjustLogs(params = {}) {
   return http.get('/admin/users/quota-adjustments', { params })
 }
 
+export function fetchQuotaAdjustLogStats() {
+  return http.get('/admin/users/quota-adjustments/stats')
+}
+
 export function fetchQuotaDeductLogs(params = {}) {
   return http.get('/admin/users/quota-deductions', { params })
+}
+
+export function fetchQuotaDeductLogStats() {
+  return http.get('/admin/users/quota-deductions/stats')
 }
 
 export function deleteQuotaAdjustLogs(ids) {

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin/error-logs")
@@ -21,11 +22,18 @@ public class AdminErrorLogController {
     @GetMapping
     public ApiResponse<ErrorLogPage> listErrors(@RequestParam(required = false) String source,
                                                 @RequestParam(required = false) String keyword,
+                                                @RequestParam(required = false) String startDate,
+                                                @RequestParam(required = false) String endDate,
                                                 @RequestParam(defaultValue = "0") int offset,
                                                 @RequestParam(defaultValue = "20") int limit) {
-        List<SystemErrorLogService.ErrorLogView> items = errorLogService.listErrors(source, keyword, offset, limit);
-        int total = errorLogService.countErrors(source, keyword);
+        List<SystemErrorLogService.ErrorLogView> items = errorLogService.listErrors(source, keyword, startDate, endDate, offset, limit);
+        int total = errorLogService.countErrors(source, keyword, startDate, endDate);
         return ApiResponse.ok(new ErrorLogPage(items, total));
+    }
+
+    @GetMapping("/stats")
+    public ApiResponse<Map<String, Object>> getStats() {
+        return ApiResponse.ok(errorLogService.getStats());
     }
 
     @PostMapping("/report")

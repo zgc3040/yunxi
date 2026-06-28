@@ -43,6 +43,7 @@ const {
   onBound: async () => {
     ElMessage.success('微信激活成功')
     await loadQuota()
+    await loadRoles()
   },
 })
 
@@ -54,7 +55,9 @@ const { visibleAnnouncement, loadAnnouncement, startRefresh: startAnnouncementRe
 const {
   roles, selectedRole, loadingRoles, detailVisible, customDialogVisible, savingCustomRole,
   editingCustomRoleId, roleCategory, customRoleForm, platformRoles, myRoles, roleProfile,
-  loadRoles, openRole, handleBindFromDetail, openCreateCustomRole, openEditCustomRole,
+  editMode, savingRoleEdit,
+  loadRoles, openRole, openEditRole, saveRoleEdit, cancelRoleEdit,
+  handleBindFromDetail, openCreateCustomRole,
   saveCustomRole, removeCustomRole,
 } = useRoleWorkspace({ isLoggedIn, goLogin, onBind: startBind })
 
@@ -179,8 +182,19 @@ watch([activeTab, isLoggedIn], () => {
               </div>
               <div class="card-actions">
                 <button class="role-action primary" type="button" @click="openRole(role)">查看</button>
-                <button class="role-action wechat" type="button" @click="startBind(role)">绑定微信</button>
-                <button class="role-action edit" type="button" @click="openEditCustomRole(role)">编辑</button>
+                <button
+                  v-if="role.bindStatus === 'ACTIVE'"
+                  class="role-action wechat"
+                  type="button"
+                  disabled
+                >已激活</button>
+                <button
+                  v-else
+                  class="role-action wechat"
+                  type="button"
+                  @click="startBind(role)"
+                >{{ role.bindStatus === 'INACTIVE' ? '待激活' : '绑定微信' }}</button>
+                <button class="role-action edit" type="button" @click="openEditRole(role)">编辑</button>
                 <button class="role-action danger" type="button" @click="removeCustomRole(role)">删除</button>
               </div>
             </article>
@@ -204,9 +218,21 @@ watch([activeTab, isLoggedIn], () => {
               <div class="tag-row role-tag-row">
                 <span v-for="tag in role.tags" :key="tag">{{ tag }}</span>
               </div>
-              <div class="card-actions">
+              <div class="card-actions card-actions-3col">
                 <button class="role-action primary" type="button" @click="openRole(role)">查看详情</button>
-                <button class="role-action wechat" type="button" @click="startBind(role)">绑定微信</button>
+                <button class="role-action edit" type="button" @click="openEditRole(role)">编辑</button>
+                <button
+                  v-if="role.bindStatus === 'ACTIVE'"
+                  class="role-action wechat"
+                  type="button"
+                  disabled
+                >已激活</button>
+                <button
+                  v-else
+                  class="role-action wechat"
+                  type="button"
+                  @click="startBind(role)"
+                >{{ role.bindStatus === 'INACTIVE' ? '待激活' : '绑定微信' }}</button>
               </div>
             </article>
             <div v-if="!platformRoles.length && !loadingRoles" class="role-empty-card">
@@ -261,7 +287,12 @@ watch([activeTab, isLoggedIn], () => {
       :is-logged-in="isLoggedIn"
       :creating-bind="creatingBind"
       :role-profile="roleProfile"
+      :bind-status="selectedRole?.bindStatus"
+      :edit-mode="editMode"
+      :saving="savingRoleEdit"
       @bind="handleBindFromDetail"
+      @save="saveRoleEdit"
+      @cancel="cancelRoleEdit"
     />
 
     <WechatBindDialog

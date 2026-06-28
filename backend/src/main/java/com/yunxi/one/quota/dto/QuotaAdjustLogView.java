@@ -14,6 +14,9 @@ public class QuotaAdjustLogView {
     private final int afterQuota;
     private final String reason;
     private final OffsetDateTime createdAt;
+    private String userPhone;
+    private String userNickname;
+    private String operatorPhone;
 
     public QuotaAdjustLogView(QuotaAdjustLog log) {
         this.id = log.getId();
@@ -26,35 +29,19 @@ public class QuotaAdjustLogView {
         this.createdAt = log.getCreatedAt();
     }
 
-    public Long getId() {
-        return id;
-    }
+    public void setUserPhone(String userPhone) { this.userPhone = userPhone; }
+    public void setUserNickname(String userNickname) { this.userNickname = userNickname; }
+    public void setOperatorPhone(String operatorPhone) { this.operatorPhone = operatorPhone; }
 
-    public Long getUserId() {
-        return userId;
-    }
-
-    public Long getOperatorId() {
-        return operatorId;
-    }
-
-    public int getDelta() {
-        return delta;
-    }
-
-    public int getBeforeQuota() {
-        return beforeQuota;
-    }
-
-    public int getAfterQuota() {
-        return afterQuota;
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public OffsetDateTime getCreatedAt() {
-        return createdAt;
-    }
+    public Long getId() { return id; }
+    public Long getUserId() { return userId; }
+    public Long getOperatorId() { return operatorId; }
+    public int getDelta() { return delta; }
+    public int getBeforeQuota() { return beforeQuota; }
+    public int getAfterQuota() { return afterQuota; }
+    public String getReason() { return reason; }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
+    public String getUserPhone() { return userPhone; }
+    public String getUserNickname() { return userNickname; }
+    public String getOperatorPhone() { return operatorPhone; }
 }

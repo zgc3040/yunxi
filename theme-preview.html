@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>YunxiOne 主题预览 - 原配色深色版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif;background:#f0f0f0;padding:40px 20px}
+.pt{text-align:center;font-size:28px;font-weight:700;color:#23302c;margin-bottom:8px}
+.ps{text-align:center;font-size:14px;color:#999;margin-bottom:40px}
+.cp{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:1200px;margin:0 auto}
+@media(max-width:900px){.cp{grid-template-columns:1fr}}
+.tp{border-radius:20px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.12)}
+.tl{padding:16px 24px;font-size:18px;font-weight:700;text-align:center;letter-spacing:2px}
+.cd{border-radius:16px;padding:20px;margin:12px 16px}
+.tt{font-size:18px;font-weight:700;margin-bottom:6px}
+.tx{font-size:14px;line-height:1.6}
+.mt{font-size:12px}
+.ac{font-weight:600}
+.rw{display:flex;align-items:center;gap:8px;margin:8px 0}
+.bc,.bw{border:none;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer}
+.tg,.tp2{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:500}
+.bg{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.pt2{height:8px;border-radius:4px;overflow:hidden;margin:8px 0}
+.pf{height:100%;border-radius:4px;width:65%}
+.in{width:100%;border-radius:10px;padding:10px 14px;font-size:14px;outline:none;margin:8px 0}
+.nv{padding:8px 16px}
+.ni{padding:10px 14px;border-radius:10px;font-size:14px;margin:4px 0;cursor:pointer}
+.ch{padding:12px 16px}
+.cb{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;margin:8px 0}
+.cu{border-radius:14px 14px 4px 14px;margin-left:auto}
+.ca{border-radius:14px 14px 14px 4px}
+.cr{display:flex;gap:12px;flex-wrap:wrap;padding:8px 16px 16px}
+.cc{width:60px;text-align:center}
+.ci{width:48px;height:48px;border-radius:50%;margin:0 auto 6px;border:2px solid rgba(255,255,255,0.15)}
+.cn{font-size:10px;opacity:0.7}
+.light{background:linear-gradient(135deg,#f8f2e9 0%,#edf4ef 55%,#f7efe4 100%)}
+.light .tl{background:#2d2a24;color:#fffaf2}
+.light .cd{background:rgba(255,250,242,0.82);backdrop-filter:blur(20px);border:1px solid rgba(35,48,44,0.14)}
+.light .tt{color:#29251f}
+.light .tx{color:#23302c}
+.light .mt{color:#66726d}
+.light .ac{color:#0f8f77}
+.light .bc{background:#2d2a24;color:#fffaf2}
+.light .bw{background:#d97b46;color:#fff}
+.light .tg{background:#f8e7e1;color:#9b5b45}
+.light .tp2{background:#e6f0ff;color:#1a5fd4}
+.light .pt2{background:rgba(35,48,44,0.08)}
+.light .pf{background:linear-gradient(90deg,#23966f,#4da3ff)}
+.light .in{background:rgba(255,250,242,0.9);border:1px solid rgba(35,48,44,0.14);color:#23302c}
+.light .ni.active{background:rgba(15,143,119,0.1);color:#0f8f77}
+.light .ni{color:#66726d}
+.light .bg{background:#d97b46;color:#fff}
+.light .cu{background:#2d2a24;color:#fffaf2}
+.light .ca{background:rgba(255,250,242,0.9);color:#23302c;border:1px solid rgba(35,48,44,0.14)}
+.dark{background:linear-gradient(135deg,#1b1d1c 0%,#171e1b 55%,#1c1b18 100%)}
+.dark .tl{background:#f5f0e8;color:#1b1d1c}
+.dark .cd{background:rgba(35,42,38,0.45);backdrop-filter:blur(24px);border:1px solid rgba(15,143,119,0.08)}
+.dark .tt{color:#f5f0e8}
+.dark .tx{color:#dfe4e0}
+.dark .mt{color:#8a9690}
+.dark .ac{color:#1ac4a6}
+.dark .bc{background:#1ac4a6;color:#1b1d1c}
+.dark .bw{background:#e8956a;color:#1b1d1c}
+.dark .tg{background:rgba(232,149,106,0.18);color:#e8956a}
+.dark .tp2{background:rgba(26,196,166,0.15);color:#1ac4a6}
+.dark .pt2{background:rgba(26,196,166,0.08)}
+.dark .pf{background:linear-gradient(90deg,#1ac4a6,#4dd8b8)}
+.dark .in{background:rgba(35,42,38,0.45);backdrop-filter:blur(16px);border:1px solid rgba(15,143,119,0.08);color:#dfe4e0}
+.dark .ni.active{background:rgba(26,196,166,0.12);color:#1ac4a6}
+.dark .ni{color:#8a9690}
+.dark .bg{background:#e8956a;color:#1b1d1c}
+.dark .cu{background:#1ac4a6;color:#1b1d1c}
+.dark .ca{background:rgba(35,42,38,0.45);backdrop-filter:blur(16px);color:#dfe4e0;border:1px solid rgba(15,143,119,0.08)}
+</style>
+</head>
+<body>
+<h1 class="pt">YunxiOne 主题预览</h1>
+<p class="ps">左侧：浅色模式（当前） · 右侧：深色模式（原配色调暗版 — 保留薄荷绿 + 暖橘）</p>
+<div class="cp">
+<div class="tp light">
+<div class="tl">☀ 浅色模式</div>
+<div class="cd"><div class="tt">小云 <span class="bg">AI 伴侣</span></div><div class="tx">你好呀～今天过得怎么样？有什么想聊的吗？</div><div style="margin-top:8px"><span class="tg">温柔</span> <span class="tp2">知性</span></div></div>
+<div class="cd"><div class="tt">我的额度</div><div class="mt">剩余 1,280 / 5,000 Tokens</div><div class="pt2"><div class="pf"></div></div><div class="rw"><button class="bc">订阅套餐</button><button class="bw">邀请好友</button></div></div>
+<div class="nv"><div class="ni active">💬 对话</div><div class="ni">👤 我的</div><div class="ni">⚙ 设置</div></div>
+<div class="ch"><div class="cb cu">你好，最近有什么好玩的？</div><div class="cb ca">我最近在研究一种新的聊天方式，想听听你的想法～</div></div>
+<div class="cd"><div class="tt">输入框</div><input class="in" placeholder="输入消息..." readonly><div class="rw" style="margin-top:8px"><span class="ac">薄荷绿强调</span><span class="mt"> · 次要文字</span></div></div>
+<div class="cr">
+<div class="cc"><div class="ci" style="background:#f8f2e9"></div><span class="cn">背景</span></div>
+<div class="cc"><div class="ci" style="background:rgba(255,250,242,0.82)"></div><span class="cn">面板</span></div>
+<div class="cc"><div class="ci" style="background:#29251f"></div><span class="cn">标题</span></div>
+<div class="cc"><div class="ci" style="background:#23302c"></div><span class="cn">正文</span></div>
+<div class="cc"><div class="ci" style="background:#66726d"></div><span class="cn">次要</span></div>
+<div class="cc"><div class="ci" style="background:#0f8f77"></div><span class="cn">强调</span></div>
+<div class="cc"><div class="ci" style="background:#d97b46"></div><span class="cn">暖橘</span></div>
+<div class="cc"><div class="ci" style="background:#2d2a24"></div><span class="cn">CTA</span></div>
+</div>
+</div>
+<div class="tp dark">
+<div class="tl">深色模式</div>
+<div class="cd"><div class="tt">小云 <span class="bg">AI 伴侣</span></div><div class="tx">你好呀～今天过得怎么样？有什么想聊的吗？</div><div style="margin-top:8px"><span class="tg">温柔</span> <span class="tp2">知性</span></div></div>
+<div class="cd"><div class="tt">我的额度</div><div class="mt">剩余 1,280 / 5,000 Tokens</div><div class="pt2"><div class="pf"></div></div><div class="rw"><button class="bc">订阅套餐</button><button class="bw">邀请好友</button></div></div>
+<div class="nv"><div class="ni active">💬 对话</div><div class="ni">👤 我的</div><div class="ni">⚙ 设置</div></div>
+<div class="ch"><div class="cb cu">你好，最近有什么好玩的？</div><div class="cb ca">我最近在研究一种新的聊天方式，想听听你的想法～</div></div>
+<div class="cd"><div class="tt">输入框</div><input class="in" placeholder="输入消息..." readonly><div class="rw" style="margin-top:8px"><span class="ac">薄荷绿强调</span><span class="mt"> · 次要文字</span></div></div>
+<div class="cr">
+<div class="cc"><div class="ci" style="background:#1b1d1c"></div><span class="cn">背景</span></div>
+<div class="cc"><div class="ci" style="background:rgba(35,42,38,0.45)"></div><span class="cn">面板</span></div>
+<div class="cc"><div class="ci" style="background:#f5f0e8"></div><span class="cn">标题</span></div>
+<div class="cc"><div class="ci" style="background:#dfe4e0"></div><span class="cn">正文</span></div>
+<div class="cc"><div class="ci" style="background:#8a9690"></div><span class="cn">次要</span></div>
+<div class="cc"><div class="ci" style="background:#1ac4a6"></div><span class="cn">强调</span></div>
+<div class="cc"><div class="ci" style="background:#e8956a"></div><span class="cn">暖橘</span></div>
+<div class="cc"><div class="ci" style="background:#1ac4a6"></div><span class="cn">CTA</span></div>
+</div>
+</div>
+</div>
+</body>
+</html>

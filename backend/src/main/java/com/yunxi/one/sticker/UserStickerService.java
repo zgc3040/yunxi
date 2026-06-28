@@ -141,7 +141,18 @@ public class UserStickerService {
         }
         String contentType = UploadedImageValidator.validate(imageData, file.getContentType(), MAX_STICKER_SIZE);
 
-        String stickerName = "user_" + userId + "_" + System.currentTimeMillis();
+        // ponytail: 用用户填的名称同时作为 name 和 display_name，AI 引用时能匹配到
+        String finalDisplayName = (displayName != null && !displayName.isBlank()) ? displayName.trim()
+                : (file.getOriginalFilename() != null ? file.getOriginalFilename() : "表情");
+
+        // ponytail: 同一个表情包内不允许重名，避免 AI 引用时匹配到错误图片
+        Integer dupCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM sticker WHERE pack_id = ? AND display_name = ?", Integer.class, packId, finalDisplayName);
+        if (dupCount != null && dupCount > 0) {
+            throw new BusinessException(40496, "表情包中已存在名称「" + finalDisplayName + "」，请换一个名称");
+        }
+
+        String stickerName = finalDisplayName;
         OffsetDateTime now = OffsetDateTime.now();
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
@@ -149,7 +160,7 @@ public class UserStickerService {
                     "INSERT INTO sticker(name, display_name, pack_id, image_data, content_type, file_size, enabled, sort_order, created_at, updated_at) " +
                     "VALUES (?, ?, ?, ?, ?, ?, 1, 0, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, stickerName);
-            ps.setString(2, displayName != null && !displayName.isBlank() ? displayName.trim() : file.getOriginalFilename());
+            ps.setString(2, finalDisplayName);
             ps.setLong(3, packId);
             ps.setBytes(4, imageData);
             ps.setString(5, contentType);
@@ -173,7 +184,7 @@ public class UserStickerService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("id", keyHolder.getKey().longValue());
         result.put("name", stickerName);
-        result.put("displayName", displayName != null && !displayName.isBlank() ? displayName.trim() : file.getOriginalFilename());
+        result.put("displayName", finalDisplayName);
         return result;
     }
 
@@ -201,6 +212,23 @@ public class UserStickerService {
                         rs.getBytes("image_data"), rs.getString("content_type")),
                 stickerId, userId);
         return list.stream().findFirst().orElse(null);
+    }
+
+    public void renameSticker(Long userId, Long stickerId, String displayName) {
+        Long packId = jdbcTemplate.queryForObject(
+                "SELECT s.pack_id FROM sticker s JOIN sticker_pack p ON s.pack_id = p.id WHERE s.id = ? AND p.user_id = ?",
+                Long.class, stickerId, userId);
+        if (packId == null) {
+            throw new BusinessException(40499, "表情包未找到");
+        }
+        Integer dupCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM sticker WHERE pack_id = ? AND display_name = ? AND id != ?",
+                Integer.class, packId, displayName, stickerId);
+        if (dupCount != null && dupCount > 0) {
+            throw new BusinessException(40496, "表情包中已存在名称「" + displayName + "」，请换一个名称");
+        }
+        jdbcTemplate.update("UPDATE sticker SET name = ?, display_name = ?, updated_at = ? WHERE id = ?",
+                displayName, displayName, Timestamp.from(OffsetDateTime.now().toInstant()), stickerId);
     }
 
     public void deleteSticker(Long userId, Long stickerId) {
@@ -272,10 +300,11 @@ public class UserStickerService {
      * Get sticker image data by name, restricted to a specific pack.
      */
     public AdminStickerService.StickerImageData getStickerImageByNameInPack(Long packId, String stickerName) {
+        // ponytail: 同时匹配 name 和 display_name，兼容旧数据
         List<AdminStickerService.StickerImageData> list = jdbcTemplate.query(
-                "SELECT image_data, content_type FROM sticker WHERE name = ? AND pack_id = ? AND enabled = 1",
+                "SELECT image_data, content_type FROM sticker WHERE (name = ? OR display_name = ?) AND pack_id = ? AND enabled = 1",
                 (rs, rowNum) -> new AdminStickerService.StickerImageData(rs.getBytes("image_data"), rs.getString("content_type")),
-                stickerName, packId);
+                stickerName, stickerName, packId);
         return list.stream().findFirst().orElse(null);
     }
 }

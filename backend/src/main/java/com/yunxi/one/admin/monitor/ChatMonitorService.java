@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryUsage;
 import java.lang.management.ThreadMXBean;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.*;
@@ -44,6 +45,8 @@ public class ChatMonitorService {
 
         // ── 第四梯队：技术指标 ──
         stats.tokenTrendHourly = queryTokenTrendHourly(todayStart);
+        stats.userTrendDaily = queryUserTrendDaily();
+        stats.orderTrendDaily = queryOrderTrendDaily();
         stats.jvmStats = getJvmStats();
         stats.redisStats = getRedisStats();
         stats.errorCountToday = queryErrorCountToday(todayStart);
@@ -203,6 +206,36 @@ public class ChatMonitorService {
         }
     }
 
+    private List<UserTrendPoint> queryUserTrendDaily() {
+        try {
+            return jdbcTemplate.query("""
+                    SELECT DATE(created_at) AS date, COUNT(*) AS count
+                    FROM user_account
+                    WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+                    GROUP BY DATE(created_at)
+                    ORDER BY date
+                    """, (rs, rowNum) -> new UserTrendPoint(
+                    rs.getString("date"), rs.getInt("count")));
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private List<OrderTrendPoint> queryOrderTrendDaily() {
+        try {
+            return jdbcTemplate.query("""
+                    SELECT DATE(create_time) AS date, COUNT(*) AS orders, COALESCE(SUM(amount), 0) AS revenue
+                    FROM subscription_order
+                    WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND pay_status = 'PAID'
+                    GROUP BY DATE(create_time)
+                    ORDER BY date
+                    """, (rs, rowNum) -> new OrderTrendPoint(
+                    rs.getString("date"), rs.getInt("orders"), rs.getBigDecimal("revenue")));
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
     private JvmStats getJvmStats() {
         JvmStats stats = new JvmStats();
         MemoryUsage heap = ManagementFactory.getMemoryMXBean().getHeapMemoryUsage();
@@ -285,6 +318,8 @@ public class ChatMonitorService {
         public int memoryCount;
         public int todayActiveMessageSent;
         public List<TokenTrendPoint> tokenTrendHourly;
+        public List<UserTrendPoint> userTrendDaily;
+        public List<OrderTrendPoint> orderTrendDaily;
         public JvmStats jvmStats;
         public RedisStats redisStats;
         public int errorCountToday;
@@ -308,6 +343,26 @@ public class ChatMonitorService {
         public TokenTrendPoint(int hour, long totalTokens) {
             this.hour = hour;
             this.totalTokens = totalTokens;
+        }
+    }
+
+    public static class UserTrendPoint {
+        public String date;
+        public int count;
+        public UserTrendPoint(String date, int count) {
+            this.date = date;
+            this.count = count;
+        }
+    }
+
+    public static class OrderTrendPoint {
+        public String date;
+        public int orders;
+        public BigDecimal revenue;
+        public OrderTrendPoint(String date, int orders, BigDecimal revenue) {
+            this.date = date;
+            this.orders = orders;
+            this.revenue = revenue;
         }
     }
 

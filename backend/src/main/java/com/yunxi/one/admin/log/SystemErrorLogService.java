@@ -10,9 +10,13 @@ import static com.yunxi.one.common.util.DateTimeUtils.toOffsetDateTime;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 @Service
@@ -39,7 +43,8 @@ public class SystemErrorLogService {
         }
     }
 
-    public List<ErrorLogView> listErrors(String source, String keyword, int offset, int limit) {
+    public List<ErrorLogView> listErrors(String source, String keyword, String startDate, String endDate,
+                                         int offset, int limit) {
         StringBuilder sql = new StringBuilder("SELECT * FROM system_error_log WHERE 1=1");
         List<Object> arguments = new ArrayList<>();
         if (source != null && !source.isBlank()) {
@@ -52,6 +57,7 @@ public class SystemErrorLogService {
             arguments.add(pattern);
             arguments.add(pattern);
         }
+        appendDateFilter(sql, arguments, startDate, endDate);
         sql.append(" ORDER BY created_at DESC LIMIT ? OFFSET ?");
         arguments.add(Math.max(1, Math.min(limit, 100)));
         arguments.add(Math.max(0, offset));
@@ -60,12 +66,13 @@ public class SystemErrorLogService {
                 rs.getString("source"),
                 rs.getString("error_type"),
                 rs.getString("message"),
+                rs.getString("stack_trace"),
                 rs.getString("request_url"),
                 toOffsetDateTime(rs.getTimestamp("created_at"))
         ), arguments.toArray());
     }
 
-    public int countErrors(String source, String keyword) {
+    public int countErrors(String source, String keyword, String startDate, String endDate) {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM system_error_log WHERE 1=1");
         List<Object> arguments = new ArrayList<>();
         if (source != null && !source.isBlank()) {
@@ -78,12 +85,40 @@ public class SystemErrorLogService {
             arguments.add(pattern);
             arguments.add(pattern);
         }
+        appendDateFilter(sql, arguments, startDate, endDate);
         Integer result = jdbcTemplate.queryForObject(sql.toString(), Integer.class, arguments.toArray());
         return result == null ? 0 : result;
     }
 
+    public Map<String, Object> getStats() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalCount", queryCount("SELECT COUNT(*) FROM system_error_log"));
+        stats.put("todayCount", queryCount("SELECT COUNT(*) FROM system_error_log WHERE created_at >= ?",
+                Timestamp.from(LocalDate.now().atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant())));
+        stats.put("frontendCount", queryCount("SELECT COUNT(*) FROM system_error_log WHERE source = 'frontend'"));
+        stats.put("backendCount", queryCount("SELECT COUNT(*) FROM system_error_log WHERE source = 'backend'"));
+        stats.put("aiCount", queryCount("SELECT COUNT(*) FROM system_error_log WHERE source = 'ai'"));
+        return stats;
+    }
+
     public void clearErrors() {
         jdbcTemplate.update("DELETE FROM system_error_log");
+    }
+
+    private void appendDateFilter(StringBuilder sql, List<Object> arguments, String startDate, String endDate) {
+        if (startDate != null && !startDate.isBlank()) {
+            sql.append(" AND created_at >= ?");
+            arguments.add(Timestamp.from(LocalDate.parse(startDate).atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant()));
+        }
+        if (endDate != null && !endDate.isBlank()) {
+            sql.append(" AND created_at < ?");
+            arguments.add(Timestamp.from(LocalDate.parse(endDate).plusDays(1).atStartOfDay(ZoneId.of("Asia/Shanghai")).toInstant()));
+        }
+    }
+
+    private int queryCount(String sql, Object... args) {
+        Integer result = jdbcTemplate.queryForObject(sql, Integer.class, args);
+        return result == null ? 0 : result;
     }
 
     private static String clean(String value, int maxLength) {
@@ -106,6 +141,6 @@ public class SystemErrorLogService {
     }
 
     public record ErrorLogView(Long id, String source, String errorType, String message,
-                               String requestUrl, OffsetDateTime createdAt) {
+                               String stackTrace, String requestUrl, OffsetDateTime createdAt) {
     }
 }

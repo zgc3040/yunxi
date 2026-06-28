@@ -17,6 +17,8 @@ public class QuotaDeductLogView {
     private final String status;
     private final String failReason;
     private final OffsetDateTime createdAt;
+    private String userPhone;
+    private String roleName;
 
     public QuotaDeductLogView(QuotaDeductLog log) {
         this.id = log.getId();
@@ -75,4 +77,10 @@ public class QuotaDeductLogView {
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
+
+    public void setUserPhone(String userPhone) { this.userPhone = userPhone; }
+    public String getUserPhone() { return userPhone; }
+
+    public void setRoleName(String roleName) { this.roleName = roleName; }
+    public String getRoleName() { return roleName; }
 }

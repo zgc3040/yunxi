@@ -10,6 +10,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -153,16 +155,35 @@ public class PromptTemplateRenderer {
         return builder.toString();
     }
 
+    private static final DateTimeFormatter CTX_TIME_FMT = DateTimeFormatter.ofPattern("MM-dd HH:mm");
+    private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
+
     private String renderRecentContext(List<ConversationTurn> recentTurns) {
         if (recentTurns == null || recentTurns.isEmpty()) {
             return "暂无近期上下文。";
         }
         StringBuilder builder = new StringBuilder();
         for (ConversationTurn turn : recentTurns) {
-            builder.append("用户：").append(safe(turn.getUser())).append('\n');
-            builder.append("角色：").append(safe(turn.getAssistant())).append('\n');
+            String timePrefix = "";
+            if (turn.getTimestamp() != null) {
+                String timeStr = turn.getTimestamp().atZoneSameInstant(ZONE).format(CTX_TIME_FMT);
+                int hour = turn.getTimestamp().atZoneSameInstant(ZONE).getHour();
+                timePrefix = "[" + timeStr + " " + timePeriod(hour) + "] ";
+            }
+            builder.append(timePrefix).append("用户：").append(safe(turn.getUser())).append('\n');
+            builder.append(timePrefix).append("角色：").append(safe(turn.getAssistant())).append('\n');
         }
         return builder.toString();
+    }
+
+    private String timePeriod(int hour) {
+        if (hour >= 0 && hour < 6) return "凌晨";
+        if (hour >= 6 && hour < 9) return "早上";
+        if (hour >= 9 && hour < 12) return "上午";
+        if (hour >= 12 && hour < 14) return "中午";
+        if (hour >= 14 && hour < 18) return "下午";
+        if (hour >= 18 && hour < 22) return "晚上";
+        return "深夜";
     }
 
     private String safe(String value) {

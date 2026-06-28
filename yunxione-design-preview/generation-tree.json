@@ -1,0 +1,58 @@
+{
+  "root": {
+    "nodeId": "gen-project-shell",
+    "kind": "project-shell",
+    "pageIds": ["page-home", "page-roles", "page-subscribe", "page-profile"],
+    "output": "partials/project-shell.html",
+    "sharedRegions": ["header", "footer", "brand-css-usage"],
+    "privateRegions": [],
+    "mutableSlots": ["activeNavItem", "pageTitle"],
+    "status": "planned",
+    "children": [
+      {
+        "nodeId": "gen-page-home",
+        "kind": "page-leaf",
+        "pageIds": ["page-home"],
+        "output": "pages/home.html",
+        "sharedRegions": [],
+        "privateRegions": ["hero section", "features grid", "role preview", "CTA section"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "planned",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-roles",
+        "kind": "page-leaf",
+        "pageIds": ["page-roles"],
+        "output": "pages/roles.html",
+        "sharedRegions": [],
+        "privateRegions": ["role grid", "filter bar", "role cards"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "planned",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-subscribe",
+        "kind": "page-leaf",
+        "pageIds": ["page-subscribe"],
+        "output": "pages/subscribe.html",
+        "sharedRegions": [],
+        "privateRegions": ["pricing cards", "feature comparison", "FAQ"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "planned",
+        "children": []
+      },
+      {
+        "nodeId": "gen-page-profile",
+        "kind": "page-leaf",
+        "pageIds": ["page-profile"],
+        "output": "pages/profile.html",
+        "sharedRegions": [],
+        "privateRegions": ["user info card", "quota display", "menu list", "settings"],
+        "mutableSlots": ["activeNavItem"],
+        "status": "planned",
+        "children": []
+      }
+    ]
+  }
+}

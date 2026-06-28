@@ -144,6 +144,24 @@ public class BindStore {
                 .findFirst();
     }
 
+    /**
+     * Check if user has ever bound a specific role (active or inactive).
+     * Returns: "ACTIVE" if currently bound, "INACTIVE" if previously bound but unbound, null if never bound.
+     */
+    public String findBindStatusForUserRole(Long userId, Long roleId) {
+        // Check active binding first
+        Integer activeCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM user_wechat_bind WHERE user_id = ? AND role_id = ? AND status = 1",
+                Integer.class, userId, roleId);
+        if (activeCount != null && activeCount > 0) return "ACTIVE";
+        // Check inactive (previously bound)
+        Integer inactiveCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM user_wechat_bind WHERE user_id = ? AND role_id = ? AND status = 0",
+                Integer.class, userId, roleId);
+        if (inactiveCount != null && inactiveCount > 0) return "INACTIVE";
+        return null;
+    }
+
     public Optional<WechatILinkAccount> findWechatILinkAccount(String accountId) {
         return jdbcTemplate.query("""
                         SELECT * FROM user_wechat_ilink_account
@@ -161,6 +179,22 @@ public class BindStore {
                         WHERE status = 1
                         ORDER BY id ASC
                         """, ilinkAccountRowMapper);
+    }
+
+    @Transactional
+    public void unbind(Long userId) {
+        // Deactivate all binds for this user
+        jdbcTemplate.update("UPDATE user_wechat_bind SET status = 0 WHERE user_id = ? AND status = 1", userId);
+        // Deactivate all iLink accounts for this user
+        jdbcTemplate.update("UPDATE user_wechat_ilink_account SET status = 0 WHERE user_id = ? AND status = 1", userId);
+    }
+
+    public List<WechatILinkAccount> findActiveAccountsByUserId(Long userId) {
+        return jdbcTemplate.query("""
+                        SELECT * FROM user_wechat_ilink_account
+                        WHERE user_id = ? AND status = 1
+                        ORDER BY id ASC
+                        """, ilinkAccountRowMapper, userId);
     }
 
     private void recordBindLog(BindScene scene) {

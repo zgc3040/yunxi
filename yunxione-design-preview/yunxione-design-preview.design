@@ -1,0 +1,172 @@
+{
+  "data": [
+    {
+      "id": "page-home",
+      "title": "首页",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750732800000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/home.html",
+        "interactions": [
+          {
+            "domId": "cta-roles",
+            "targetPageId": "page-roles",
+            "transitionLabel": "开始聊天"
+          },
+          {
+            "domId": "nav-roles",
+            "targetPageId": "page-roles",
+            "transitionLabel": "浏览角色"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-roles",
+      "title": "角色展示",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750732800000,
+      "canvasData": {
+        "x": 420,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/roles.html",
+        "interactions": [
+          {
+            "domId": "cta-subscribe",
+            "targetPageId": "page-subscribe",
+            "transitionLabel": "升级套餐"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-subscribe",
+            "targetPageId": "page-subscribe",
+            "hideEdge": true,
+            "transitionLabel": "订阅套餐"
+          },
+          {
+            "domId": "back-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "返回"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-subscribe",
+      "title": "订阅套餐",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750732800000,
+      "canvasData": {
+        "x": 840,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/subscribe.html",
+        "interactions": [
+          {
+            "domId": "cta-pay",
+            "targetPageId": "page-profile",
+            "transitionLabel": "支付完成"
+          },
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-roles",
+            "targetPageId": "page-roles",
+            "hideEdge": true,
+            "transitionLabel": "角色"
+          },
+          {
+            "domId": "back-roles",
+            "targetPageId": "page-roles",
+            "hideEdge": true,
+            "transitionLabel": "返回"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-profile",
+      "title": "个人中心",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1750732800000,
+      "canvasData": {
+        "x": 1260,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/profile.html",
+        "interactions": [
+          {
+            "domId": "nav-home",
+            "targetPageId": "page-home",
+            "hideEdge": true,
+            "transitionLabel": "首页"
+          },
+          {
+            "domId": "nav-roles",
+            "targetPageId": "page-roles",
+            "hideEdge": true,
+            "transitionLabel": "角色"
+          },
+          {
+            "domId": "nav-subscribe",
+            "targetPageId": "page-subscribe",
+            "hideEdge": true,
+            "transitionLabel": "套餐"
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-001",
+      "title": "首页主视觉",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1750732800000,
+      "canvasData": {
+        "x": 0,
+        "y": 1042
+      },
+      "devMetadata": {
+        "imageSrc": "assets/hero-main.jpg"
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "mobile",
+    "projectName": "YunxiOne 设计样图",
+    "designLibrary": null
+  }
+}

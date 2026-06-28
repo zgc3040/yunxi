@@ -293,6 +293,16 @@ h2 {
   margin-top: 4px;
 }
 
+.card-actions-3col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.card-actions-3col .role-action.wechat {
+  grid-column: 1 / -1;
+}
+
 .role-action {
   min-height: 46px;
   border: 1px solid rgba(91, 78, 62, 0.13);
@@ -359,6 +369,14 @@ h2 {
 .role-action.wechat:focus {
   border-color: rgba(46, 125, 50, 0.38);
   background: rgba(237, 247, 237, 0.96);
+}
+
+.role-action.wechat:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+  border-color: rgba(46, 125, 50, 0.22);
+  background: rgba(237, 247, 237, 0.88);
 }
 
 .section-title h2 {

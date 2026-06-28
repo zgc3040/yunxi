@@ -16,11 +16,18 @@ const dialogVisible = ref(false)
 const editingId = ref(null)
 const form = reactive({ title: '', content: '', enabled: false })
 
+function formatTime(dateStr) {
+  if (!dateStr) return '-'
+  const d = new Date(dateStr)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 async function loadAnnouncements() {
   loading.value = true
   try {
     const response = await fetchAnnouncements()
-    announcements.value = response.data
+    announcements.value = [...response.data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
   } catch (error) {
     ElMessage.error(resolveApiError(error, '公告加载失败'))
   } finally {
@@ -99,6 +106,7 @@ onMounted(loadAnnouncements)
           </el-tag>
         </div>
         <p class="announcement-card-content">{{ row.content }}</p>
+        <p class="announcement-card-time">创建时间：{{ formatTime(row.createdAt) }}</p>
         <div class="announcement-card-actions">
           <el-button size="small" type="primary" plain @click="openEditDialog(row)">编辑</el-button>
           <el-button

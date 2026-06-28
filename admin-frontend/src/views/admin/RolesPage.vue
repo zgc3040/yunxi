@@ -31,7 +31,15 @@ const roleForm = reactive({
   description: '',
   tags: '',
   systemPrompt: '',
-  characterConfig: '{}',
+  personality: '',
+  backstory: '',
+  relationship: '',
+  speakingStyle: '',
+  hobbies: '',
+  favoriteFoods: '',
+  favoritePlaces: '',
+  petPhrases: '',
+  boundaries: '',
   modelName: '',
   temperature: 0.8,
   topP: 0.9,
@@ -112,11 +120,22 @@ function openEditDialog(role) {
 async function submitRole() {
   await roleFormRef.value?.validate()
   try {
+    const payload = { ...roleForm }
+    payload.characterConfig = buildCharacterConfig(payload)
+    delete payload.personality
+    delete payload.backstory
+    delete payload.relationship
+    delete payload.speakingStyle
+    delete payload.hobbies
+    delete payload.favoriteFoods
+    delete payload.favoritePlaces
+    delete payload.petPhrases
+    delete payload.boundaries
     if (editingRoleId.value) {
-      await updateAdminRole(editingRoleId.value, { ...roleForm })
+      await updateAdminRole(editingRoleId.value, payload)
       ElMessage.success('角色已更新')
     } else {
-      await createAdminRole({ ...roleForm })
+      await createAdminRole(payload)
       ElMessage.success('角色已创建')
     }
     dialogVisible.value = false
@@ -124,6 +143,20 @@ async function submitRole() {
   } catch (error) {
     ElMessage.error(resolveApiError(error, '保存失败'))
   }
+}
+
+function buildCharacterConfig(form) {
+  const config = {}
+  if (form.personality) config.personality = form.personality
+  if (form.backstory) config.backstory = form.backstory
+  if (form.relationship) config.relationship = form.relationship
+  if (form.speakingStyle) config.speaking_style = form.speakingStyle
+  if (form.hobbies) config.hobbies = form.hobbies.split(/[、,，]/).map(s => s.trim()).filter(Boolean)
+  if (form.favoriteFoods) config.favorite_foods = form.favoriteFoods.split(/[、,，]/).map(s => s.trim()).filter(Boolean)
+  if (form.favoritePlaces) config.favorite_places = form.favoritePlaces.split(/[、,，]/).map(s => s.trim()).filter(Boolean)
+  if (form.petPhrases) config.pet_phrases = form.petPhrases.split('\n').map(s => s.trim()).filter(Boolean)
+  if (form.boundaries) config.boundaries = form.boundaries
+  return JSON.stringify(config)
 }
 
 async function toggleRole(row) {
@@ -210,13 +243,56 @@ function fillForm(role = {}) {
   roleForm.description = role.description || ''
   roleForm.tags = role.tags || ''
   roleForm.systemPrompt = role.systemPrompt || ''
-  roleForm.characterConfig = role.characterConfig || '{}'
+  const cc = parseCharacterConfig(role.characterConfig)
+  roleForm.personality = cc.personality || ''
+  roleForm.backstory = cc.backstory || cc.background || ''
+  roleForm.relationship = cc.relationship || ''
+  roleForm.speakingStyle = cc.speakingStyle || cc.speaking_style || ''
+  roleForm.hobbies = Array.isArray(cc.hobbies) ? cc.hobbies.join('、') : (cc.hobbies || '')
+  roleForm.favoriteFoods = Array.isArray(cc.favorite_foods) ? cc.favorite_foods.join('、') : (cc.favorite_foods || '')
+  roleForm.favoritePlaces = Array.isArray(cc.favorite_places) ? cc.favorite_places.join('、') : (cc.favorite_places || '')
+  roleForm.petPhrases = Array.isArray(cc.pet_phrases) ? cc.pet_phrases.join('\n') : (cc.pet_phrases || '')
+  roleForm.boundaries = cc.boundaries || ''
   roleForm.modelName = role.modelName || (models.value.length > 0 ? (models.value.find(m => m.defaultModel) || models.value[0]).modelKey : '')
   roleForm.temperature = Number(role.temperature ?? 0.8)
   roleForm.topP = Number(role.topP ?? 0.9)
   roleForm.maxTokens = Number(role.maxTokens ?? 1200)
   roleForm.enabled = role.enabled ?? true
   roleForm.sortOrder = Number(role.sortOrder ?? 0)
+}
+
+function parseCharacterConfig(characterConfig) {
+  if (!characterConfig) return {}
+  try {
+    return JSON.parse(characterConfig)
+  } catch {
+    return {}
+  }
+}
+
+function extractFromCharacterConfig(characterConfig, key) {
+  if (!characterConfig) return ''
+  try {
+    const obj = JSON.parse(characterConfig)
+    return obj[key] || ''
+  } catch {
+    return ''
+  }
+}
+
+function mergeIntoCharacterConfig(characterConfig, key, value) {
+  let obj = {}
+  try {
+    obj = characterConfig ? JSON.parse(characterConfig) : {}
+  } catch {
+    obj = {}
+  }
+  if (value) {
+    obj[key] = value
+  } else {
+    delete obj[key]
+  }
+  return JSON.stringify(obj)
 }
 
 async function handleAvatarUpload(options) {
@@ -394,9 +470,37 @@ onMounted(() => {
         <el-form-item label="系统提示词" prop="systemPrompt">
           <el-input v-model="roleForm.systemPrompt" type="textarea" maxlength="8000" :rows="5" />
         </el-form-item>
-        <el-form-item label="角色配置">
-          <el-input v-model="roleForm.characterConfig" type="textarea" :rows="3" />
+        <el-divider content-position="left">角色配置</el-divider>
+        <el-form-item label="人设">
+          <el-input v-model="roleForm.personality" type="textarea" maxlength="800" :rows="3" placeholder="性格、说话方式、和用户之间的关系" />
         </el-form-item>
+        <el-form-item label="背景">
+          <el-input v-model="roleForm.backstory" type="textarea" maxlength="1200" :rows="3" placeholder="过往、所处的世界、和用户相遇的设定" />
+        </el-form-item>
+        <el-form-item label="说话风格">
+          <el-input v-model="roleForm.speakingStyle" type="textarea" maxlength="800" :rows="2" placeholder="口头禅、语气、用词偏好" />
+        </el-form-item>
+        <el-form-item label="记忆">
+          <el-input v-model="roleForm.relationship" type="textarea" maxlength="1000" :rows="2" placeholder="希望 TA 记住的称呼、口味、习惯、重要事件" />
+        </el-form-item>
+        <div class="form-grid">
+          <el-form-item label="爱好">
+            <el-input v-model="roleForm.hobbies" type="textarea" :rows="2" placeholder="用顿号分隔，如：喝咖啡、看书" />
+          </el-form-item>
+          <el-form-item label="喜欢的食物">
+            <el-input v-model="roleForm.favoriteFoods" type="textarea" :rows="2" placeholder="用顿号分隔，如：拿铁、草莓蛋糕" />
+          </el-form-item>
+          <el-form-item label="喜欢的地方">
+            <el-input v-model="roleForm.favoritePlaces" type="textarea" :rows="2" placeholder="用顿号分隔，如：咖啡店、书店" />
+          </el-form-item>
+          <el-form-item label="口头禅">
+            <el-input v-model="roleForm.petPhrases" type="textarea" :rows="2" placeholder="每行一句，如：诶你今天在干嘛" />
+          </el-form-item>
+        </div>
+        <el-form-item label="边界">
+          <el-input v-model="roleForm.boundaries" type="textarea" maxlength="800" :rows="2" placeholder="不可逾越的底线" />
+        </el-form-item>
+        <el-divider content-position="left">模型与参数</el-divider>
         <el-form-item label="模型">
           <el-select v-model="roleForm.modelName" filterable placeholder="请选择角色使用模型">
             <el-option

@@ -7,13 +7,15 @@ import { createAlipayPayment, createWxPayPayment, fetchPaymentMethods, fetchSubs
 import { resolveApiError } from '../api/http'
 import { useAuthStore } from '../stores/auth'
 import { submitAlipayPaymentForm } from '../utils/alipayForm'
+import { useCachedFetch } from '../composables/useCachedFetch'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const loading = ref(false)
 const paying = ref(false)
-const plans = ref([])
+const plansCache = useCachedFetch({ key: 'yunxi_plans', fetcher: fetchSubscriptionPlans, ttl: 30 * 60 * 1000 })
+const plans = plansCache.data
 const methods = ref([])
 const selectedMethod = ref('')
 const purchaseNotice = ref('')
@@ -23,7 +25,7 @@ let alipayFallbackTimer = null
 const PAYMENT_ORIGIN = 'https://niuma.tech'
 
 const planCode = computed(() => String(route.query.planCode || ''))
-const selectedPlan = computed(() => plans.value.find((plan) => plan.code === planCode.value))
+const selectedPlan = computed(() => (plans.value || []).find((plan) => plan.code === planCode.value))
 const enabledMethods = computed(() => methods.value.filter((method) => method.enabled))
 const selectedPaymentMethod = computed(() => enabledMethods.value.find((method) => method.code === selectedMethod.value))
 
@@ -36,14 +38,20 @@ function fallbackIcon(method) {
 }
 
 async function loadPageData() {
-  loading.value = true
+  // Plans from cache
+  if (plansCache.data.value && plansCache.data.value.length) {
+    plansCache.load()
+  } else {
+    loading.value = true
+    await plansCache.load()
+    loading.value = false
+  }
+  // Methods and notice always fresh
   try {
-    const [planResponse, methodResponse, noticeResponse] = await Promise.all([
-      fetchSubscriptionPlans(),
+    const [methodResponse, noticeResponse] = await Promise.all([
       fetchPaymentMethods(),
       fetchPurchaseNotice(),
     ])
-    plans.value = planResponse.data
     methods.value = methodResponse.data
     purchaseNotice.value = noticeResponse.data || ''
     selectedMethod.value = enabledMethods.value[0]?.code || ''
@@ -53,8 +61,6 @@ async function loadPageData() {
     }
   } catch (error) {
     ElMessage.error(resolveApiError(error, '支付信息加载失败'))
-  } finally {
-    loading.value = false
   }
 }
 

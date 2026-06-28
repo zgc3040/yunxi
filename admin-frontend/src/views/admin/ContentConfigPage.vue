@@ -14,6 +14,7 @@ const sections = [
   { key: 'contact', label: '联系客服配置' },
   { key: 'icons', label: '聊天卡片配置' },
   { key: 'chat', label: '对话配置' },
+  { key: 'aimodel', label: 'AI 模型配置' },
 ]
 
 const savingCard = ref(null)
@@ -25,6 +26,7 @@ const CONTACT_KEYS = ['customerServiceTitle', 'customerServiceDesc', 'customerSe
 const ICON_KEYS = ['homeCardAvatarUrl', 'homeChatName', 'homeChatConversation', 'homeChatCharDelay']
 const NOTICE_KEYS = ['purchaseNotice']
 const CHAT_CONFIG_KEYS = ['maxPromptChars', 'maxContextTurns', 'replyMaxChars']
+const AIMODEL_KEYS = ['extraApiKeys', 'chatThreadPoolMax', 'chatThreadPoolCoreMax']
 
 const form = reactive({
   _activeDoc: 'service',
@@ -53,6 +55,9 @@ const form = reactive({
   maxPromptChars: '20000',
   maxContextTurns: '40',
   replyMaxChars: '200',
+  extraApiKeys: '',
+  chatThreadPoolMax: '200',
+  chatThreadPoolCoreMax: '120',
 })
 
 let observer = null
@@ -60,9 +65,10 @@ let observer = null
 async function loadConfig() {
   loading.value = true
   try {
-    const [contentRes, chatRes] = await Promise.all([
+    const [contentRes, chatRes, aiModelRes] = await Promise.all([
       fetchPlatformConfigs('content'),
       fetchPlatformConfigs('chat'),
+      fetchPlatformConfigs('ai_model'),
     ])
     for (const item of contentRes.data) {
       if (item.configKey in form) {
@@ -70,6 +76,11 @@ async function loadConfig() {
       }
     }
     for (const item of chatRes.data) {
+      if (item.configKey in form) {
+        form[item.configKey] = item.configValue || ''
+      }
+    }
+    for (const item of aiModelRes.data) {
       if (item.configKey in form) {
         form[item.configKey] = item.configValue || ''
       }
@@ -471,7 +482,7 @@ onUnmounted(() => {
               <span style="color: #909399; font-size: 13px; white-space: nowrap">字符（约 1.2~1.5 倍 token 数）</span>
             </div>
           </el-form-item>
-          <el-form-item label="最大对话轮数">
+          <el-form-item label="最大对话历史轮数">
             <div style="display: flex; align-items: center; gap: 8px">
               <el-input-number v-model.number="form.maxContextTurns" :min="1" :max="200" :step="5" controls-position="right" />
               <span style="color: #909399; font-size: 13px; white-space: nowrap">轮（每轮含用户+AI各一条消息）</span>
@@ -480,12 +491,50 @@ onUnmounted(() => {
           <el-form-item label="回复最大字符">
             <div style="display: flex; align-items: center; gap: 8px">
               <el-input-number v-model.number="form.replyMaxChars" :min="10" :max="1000" :step="10" controls-position="right" />
-              <span style="color: #909399; font-size: 13px; white-space: nowrap">字符（智能在标点处断句，默认 80）</span>
+              <span style="color: #909399; font-size: 13px; white-space: nowrap">字符（智能在标点处断句，默认 200）</span>
             </div>
           </el-form-item>
         </el-form>
         <div class="ccp-card-footer">
           <el-button type="primary" :loading="savingCard === 'chat'" @click="saveCard('chat', CHAT_CONFIG_KEYS, 'chat')">保存</el-button>
+        </div>
+      </div>
+
+      <!-- Card 5: AI 模型配置 -->
+      <div :ref="el => cardRefs[5] = el" class="ccp-card">
+        <div class="ccp-card-header">
+          <div>
+            <h3>AI 模型配置</h3>
+            <p>配置 API Key 负载均衡和聊天线程池大小，修改后 30-60 秒内自动生效</p>
+          </div>
+        </div>
+        <el-form label-width="140px" class="ccp-form">
+          <el-form-item label="备用 API Key">
+            <el-input
+              v-model="form.extraApiKeys"
+              type="textarea"
+              :rows="3"
+              placeholder="多个 Key 用英文逗号分隔，例如：key2,key3,key4"
+            />
+            <div style="color: #909399; font-size: 12px; margin-top: 4px">
+              与主 Key 轮询负载均衡，支持动态增减，修改后无需重启
+            </div>
+          </el-form-item>
+          <el-form-item label="线程池最大线程">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <el-input-number v-model.number="form.chatThreadPoolMax" :min="20" :max="500" :step="10" controls-position="right" />
+              <span style="color: #909399; font-size: 13px; white-space: nowrap">同时处理的聊天请求数上限</span>
+            </div>
+          </el-form-item>
+          <el-form-item label="核心线程上限">
+            <div style="display: flex; align-items: center; gap: 8px">
+              <el-input-number v-model.number="form.chatThreadPoolCoreMax" :min="4" :max="500" :step="10" controls-position="right" />
+              <span style="color: #909399; font-size: 13px; white-space: nowrap">自适应扩容的上限（自动根据负载调整）</span>
+            </div>
+          </el-form-item>
+        </el-form>
+        <div class="ccp-card-footer">
+          <el-button type="primary" :loading="savingCard === 'aimodel'" @click="saveCard('aimodel', AIMODEL_KEYS, 'ai_model')">保存</el-button>
         </div>
       </div>
     </div>

@@ -5,11 +5,13 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { resolveApiError } from '../api/http'
 import { fetchSubscriptionOrders, fetchSubscriptionPlans, fetchMonthlyRefreshInfo } from '../api/subscription'
+import { useCachedFetch } from '../composables/useCachedFetch'
 
 const router = useRouter()
 const loading = ref(false)
 const purchasing = ref(false)
-const plans = ref([])
+const plansCache = useCachedFetch({ key: 'yunxi_plans', fetcher: fetchSubscriptionPlans, ttl: 30 * 60 * 1000 })
+const plans = plansCache.data
 const orders = ref([])
 const monthlyRefresh = ref({ enabled: false, refreshAmount: 0 })
 // Track which billing period is selected for each plan tier (keyed by plan name)
@@ -18,6 +20,7 @@ const featureLabels = { text: '文本', image: '图片', voice: '语音', video:
 
 // Group DB records (3 tiers × 2 billing periods) into 3 tier cards
 const tiers = computed(() => {
+  if (!plans.value) return []
   const nameSet = [...new Set(plans.value.map((p) => p.name))]
   return nameSet.map((name) => {
     const monthly = plans.value.find((p) => p.name === name && p.billingPeriod === '月付')
@@ -73,29 +76,34 @@ function formatTokenQuota(value) {
 }
 
 async function loadPageData() {
-  loading.value = true
+  // Plans from cache (instant if cached)
+  if (plansCache.data.value && plansCache.data.value.length) {
+    // 有缓存，后台静默刷新
+    plansCache.load()
+  } else {
+    loading.value = true
+    await plansCache.load()
+    loading.value = false
+  }
+  // Orders and monthly refresh always fresh
   try {
-    const [planResponse, orderResponse, monthlyRefreshResponse] = await Promise.all([
-      fetchSubscriptionPlans(),
+    const [orderResponse, monthlyRefreshResponse] = await Promise.all([
       fetchSubscriptionOrders(),
       fetchMonthlyRefreshInfo(),
     ])
-    plans.value = planResponse.data
     orders.value = orderResponse.data
     monthlyRefresh.value = monthlyRefreshResponse.data
-    // Default: select recommended tier with monthly billing
-    const recommendedTier = tiers.value.find((t) => t.monthly?.recommended || t.yearly?.recommended)
-    if (recommendedTier) {
-      const cycle = getSelectedBilling(recommendedTier.name)
-      const plan = cycle === '年付' ? recommendedTier.yearly : recommendedTier.monthly
-      selectedPlanCode.value = plan?.code || ''
-    } else if (tiers.value[0]) {
-      selectedPlanCode.value = tiers.value[0].monthly?.code || ''
-    }
   } catch (error) {
     ElMessage.error(resolveApiError(error, '订阅信息加载失败'))
-  } finally {
-    loading.value = false
+  }
+  // Default: select recommended tier with monthly billing
+  const recommendedTier = tiers.value.find((t) => t.monthly?.recommended || t.yearly?.recommended)
+  if (recommendedTier) {
+    const cycle = getSelectedBilling(recommendedTier.name)
+    const plan = cycle === '年付' ? recommendedTier.yearly : recommendedTier.monthly
+    selectedPlanCode.value = plan?.code || ''
+  } else if (tiers.value[0]) {
+    selectedPlanCode.value = tiers.value[0].monthly?.code || ''
   }
 }
 

@@ -4,6 +4,8 @@ import com.yunxi.one.common.api.BusinessException;
 import com.yunxi.one.common.model.PageQuery;
 import com.yunxi.one.common.model.PageResult;
 import static com.yunxi.one.common.util.StringUtils.cleanOrEmpty;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -20,6 +22,7 @@ import java.util.List;
 
 @Service
 public class AdminPlanService {
+    private static final Logger log = LoggerFactory.getLogger(AdminPlanService.class);
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<PlanView> rowMapper = (rs, rowNum) -> new PlanView(
             rs.getLong("id"), rs.getString("plan_type"), rs.getString("plan_name"), rs.getString("description"),
@@ -49,7 +52,8 @@ public class AdminPlanService {
                     """, rowMapper, listArgs.toArray());
             return PageResult.of(plans, total == null ? 0 : total, query);
         } catch (DataAccessException exception) {
-            throw new BusinessException(40072, "套餐表未初始化，请先执行 V10 数据库迁移");
+            log.error("套餐查询失败 whereSql={} args={}", parts.whereSql, parts.args, exception);
+            throw new BusinessException(40072, "套餐表查询失败: " + exception.getMostSpecificCause().getMessage());
         }
     }
 

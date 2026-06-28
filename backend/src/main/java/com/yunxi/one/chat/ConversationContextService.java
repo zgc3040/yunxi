@@ -105,7 +105,8 @@ public class ConversationContextService {
     public void appendTurn(Long userId, Long roleId, String userMessage, String assistantMessage) {
         String cacheKey = key(userId, roleId);
         List<ConversationTurn> turns = new ArrayList<>(listRecentTurns(userId, roleId));
-        turns.add(new ConversationTurn(truncate(userMessage, 1200), truncate(assistantMessage, 1200)));
+        turns.add(new ConversationTurn(truncate(userMessage, 1200), truncate(assistantMessage, 1200),
+                OffsetDateTime.now()));
         int maxTurns = resolveMaxContextTurns(userId);
         while (turns.size() > maxTurns) {
             turns.remove(0);

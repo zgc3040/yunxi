@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YunxiOne - 订阅套餐</title>
+    <style id="theme-vars">
+/* YunxiOne Design Preview — Warm & Friendly Brand CSS */
+
+:root {
+  /* ── Brand Prefix: yx ── */
+
+  /* ── Color System ── */
+  --yx-primary: #E8734A;
+  --yx-primary-hover: #D4612E;
+  --yx-primary-light: #FFF0EB;
+  --yx-primary-50: #FFF5F1;
+  --yx-primary-100: #FFE8DF;
+  --yx-primary-200: #FFD0BF;
+  --yx-primary-300: #FFB199;
+  --yx-primary-400: #FF8B6A;
+  --yx-primary-500: #E8734A;
+  --yx-primary-600: #D4612E;
+  --yx-primary-700: #B04A1F;
+  --yx-primary-800: #8C3A18;
+  --yx-primary-900: #6B2D13;
+
+  --yx-background: #FFFBF9;
+  --yx-surface: #FFFFFF;
+  --yx-surface-elevated: #FFFFFF;
+  --yx-surface-dim: #F8F4F1;
+
+  --yx-text-primary: #2D1F14;
+  --yx-text-secondary: #6B5B50;
+  --yx-text-tertiary: #9C8E83;
+  --yx-text-inverse: #FFFFFF;
+  --yx-text-link: #E8734A;
+
+  --yx-border: #E8DFD8;
+  --yx-border-light: #F0EAE4;
+  --yx-divider: #EDE7E2;
+
+  /* ── State Colors ── */
+  --state-success: #3DA66D;
+  --state-warning: #E5A832;
+  --state-error: #D94F4F;
+  --state-info: #5B8EC9;
+
+  /* ── Typography ── */
+  --yx-font-sans: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --yx-font-display: 'Inter', 'Noto Sans SC', sans-serif;
+
+  --yx-text-xs: 0.75rem;
+  --yx-text-sm: 0.875rem;
+  --yx-text-base: 1rem;
+  --yx-text-lg: 1.125rem;
+  --yx-text-xl: 1.25rem;
+  --yx-text-2xl: 1.5rem;
+  --yx-text-3xl: 1.875rem;
+  --yx-text-4xl: 2.25rem;
+  --yx-text-5xl: 3rem;
+
+  --yx-leading-tight: 1.25;
+  --yx-leading-normal: 1.5;
+  --yx-leading-relaxed: 1.625;
+
+  --yx-weight-normal: 400;
+  --yx-weight-medium: 500;
+  --yx-weight-semibold: 600;
+  --yx-weight-bold: 700;
+
+  /* ── Spacing ── */
+  --yx-space-1: 0.25rem;
+  --yx-space-2: 0.5rem;
+  --yx-space-3: 0.75rem;
+  --yx-space-4: 1rem;
+  --yx-space-5: 1.25rem;
+  --yx-space-6: 1.5rem;
+  --yx-space-8: 2rem;
+  --yx-space-10: 2.5rem;
+  --yx-space-12: 3rem;
+  --yx-space-16: 4rem;
+  --yx-space-20: 5rem;
+  --yx-space-24: 6rem;
+
+  /* ── Radius ── */
+  --yx-radius-sm: 4px;
+  --yx-radius-md: 8px;
+  --yx-radius-lg: 12px;
+  --yx-radius-xl: 16px;
+  --yx-radius-full: 9999px;
+
+  /* ── Shadows ── */
+  --yx-shadow-sm: 0 1px 2px rgba(45, 31, 20, 0.04);
+  --yx-shadow-md: 0 2px 8px rgba(45, 31, 20, 0.05);
+  --yx-shadow-lg: 0 4px 16px rgba(45, 31, 20, 0.05);
+  --yx-shadow-xl: 0 8px 32px rgba(45, 31, 20, 0.05);
+  --yx-shadow-float: 0 12px 40px rgba(45, 31, 20, 0.08);
+
+  /* ── Transitions ── */
+  --yx-transition-fast: 150ms ease;
+  --yx-transition-base: 250ms ease;
+  --yx-transition-slow: 350ms ease;
+}
+
+/* Dark mode */
+.dark {
+  --yx-background: #1A1410;
+  --yx-surface: #241E18;
+  --yx-surface-elevated: #2E2720;
+  --yx-surface-dim: #1E1812;
+
+  --yx-text-primary: #F5EDE6;
+  --yx-text-secondary: #B5A89E;
+  --yx-text-tertiary: #8A7E74;
+
+  --yx-border: #3D342C;
+  --yx-border-light: #332B24;
+  --yx-divider: #3A322B;
+
+  --yx-primary-light: #2E2018;
+  --yx-primary-50: #241C14;
+
+  --yx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --yx-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --yx-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --yx-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --yx-shadow-float: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--yx-background);
+    --color-primary: var(--yx-primary);
+    --color-border: var(--yx-border);
+  }
+  @layer base {
+    body { background: var(--yx-background); color: var(--yx-text-primary); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body data-active-nav="subscribe" style="font-family: var(--yx-font-sans); color: var(--yx-text-primary); background-color: var(--yx-background); margin: 0; padding: 0;">
+
+<!-- ═══════════════════════════════════════════════════════════
+     MOBILE STICKY HEADER
+     ═══════════════════════════════════════════════════════════ -->
+<header class="fixed top-0 left-0 right-0 z-50" style="background-color: var(--yx-background); border-bottom: 1px solid var(--yx-border-light);">
+  <div class="flex items-center justify-between h-12 px-4" style="max-width: 100%;">
+    <!-- Back arrow -->
+    <a href="#" data-dom-id="back-roles" class="flex items-center justify-center w-10 h-10 -ml-2 rounded-lg no-underline transition-colors duration-200" style="color: var(--yx-text-primary);" aria-label="返回">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </a>
+    <!-- Centered title -->
+    <h1 class="text-base font-semibold absolute left-1/2 -translate-x-1/2" style="color: var(--yx-text-primary); font-family: var(--yx-font-display); margin: 0;">
+      订阅套餐
+    </h1>
+    <!-- Spacer to balance back button -->
+    <div class="w-10 h-10"></div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN CONTENT (scrollable, with bottom padding for tab bar)
+     ═══════════════════════════════════════════════════════════ -->
+<div id="app" style="padding-top: 48px; padding-bottom: 80px; background-color: var(--yx-background); min-height: 100vh;">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       BILLING TOGGLE
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="flex items-center justify-center gap-3 py-5 px-4">
+    <span id="label-monthly" class="text-sm font-semibold transition-colors duration-200" style="color: var(--yx-text-primary);">月付</span>
+    <button id="billingToggle" class="relative w-12 h-7 rounded-full transition-colors duration-300 cursor-pointer" style="background-color: var(--yx-border);" aria-label="切换付费周期">
+      <span id="toggleDot" class="absolute top-0.5 left-0.5 w-6 h-6 bg-white rounded-full shadow transition-transform duration-300"></span>
+    </button>
+    <span id="label-yearly" class="text-sm font-medium transition-colors duration-200" style="color: var(--yx-text-tertiary);">年付</span>
+    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold" style="background-color: var(--yx-primary-light); color: var(--yx-primary);">省20%</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PRICING CARDS — single column, stacked
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="px-4">
+
+    <!-- Card 1: 免费体验 -->
+    <div class="rounded-xl p-5 mb-4" style="background-color: var(--yx-surface); border: 1px solid var(--yx-border-light); box-shadow: var(--yx-shadow-sm);">
+      <div class="mb-4">
+        <h3 class="text-base font-semibold mb-0.5" style="color: var(--yx-text-primary);">免费体验</h3>
+        <p class="text-xs" style="color: var(--yx-text-tertiary);">适合初次体验</p>
+      </div>
+      <div class="mb-4">
+        <span class="text-3xl font-bold" style="color: var(--yx-text-primary);">免费</span>
+      </div>
+      <ul class="space-y-2.5 mb-5">
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-text-tertiary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm" style="color: var(--yx-text-secondary);">每日20条消息</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-text-tertiary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm" style="color: var(--yx-text-secondary);">基础AI角色</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-text-tertiary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm" style="color: var(--yx-text-secondary);">10轮对话记忆</span>
+        </li>
+      </ul>
+      <button disabled class="w-full h-11 rounded-full text-sm font-semibold cursor-not-allowed" style="border: 1px solid var(--yx-border); color: var(--yx-text-tertiary); background-color: transparent;">
+        当前套餐
+      </button>
+    </div>
+
+    <!-- Card 2: 畅聊会员 (Featured) -->
+    <div class="rounded-xl p-5 mb-4 relative" style="background-color: var(--yx-surface); border: 2px solid var(--yx-primary); box-shadow: 0 0 0 4px var(--yx-primary-100), var(--yx-shadow-lg);">
+      <!-- Badge -->
+      <div class="absolute -top-2.5 right-4">
+        <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold text-white" style="background-color: var(--yx-primary);">最受欢迎</span>
+      </div>
+      <div class="mb-4 mt-1">
+        <h3 class="text-base font-semibold mb-0.5" style="color: var(--yx-text-primary);">畅聊会员</h3>
+        <p class="text-xs" style="color: var(--yx-text-tertiary);">适合日常聊天</p>
+      </div>
+      <div class="mb-4">
+        <span class="text-3xl font-bold" style="color: var(--yx-primary);" id="price-chat-monthly">¥29</span><span class="text-sm font-medium" style="color: var(--yx-text-secondary);" id="price-chat-period-monthly">/月</span>
+        <span class="text-3xl font-bold hidden" style="color: var(--yx-primary);" id="price-chat-yearly">¥23</span><span class="text-sm font-medium hidden" style="color: var(--yx-text-secondary);" id="price-chat-period-yearly">/月</span>
+      </div>
+      <ul class="space-y-2.5 mb-5">
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">无限消息</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">全部AI角色</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">40轮对话记忆</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">自定义角色</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">专属表情包</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">优先响应</span>
+        </li>
+      </ul>
+      <button data-dom-id="cta-pay" class="w-full h-12 rounded-full text-sm font-bold text-white transition-all duration-200 active:scale-[0.98] cursor-pointer" style="background-color: var(--yx-primary);"
+        ontouchstart="this.style.backgroundColor='var(--yx-primary-hover)'"
+        ontouchend="this.style.backgroundColor='var(--yx-primary)'"
+        onmouseover="this.style.backgroundColor='var(--yx-primary-hover)'"
+        onmouseout="this.style.backgroundColor='var(--yx-primary)'">
+        立即订阅
+      </button>
+    </div>
+
+    <!-- Card 3: 尊享会员 -->
+    <div class="rounded-xl p-5 mb-4" style="background-color: var(--yx-surface); border: 1px solid var(--yx-border-light); box-shadow: var(--yx-shadow-sm);">
+      <div class="mb-4">
+        <h3 class="text-base font-semibold mb-0.5" style="color: var(--yx-text-primary);">尊享会员</h3>
+        <p class="text-xs" style="color: var(--yx-text-tertiary);">适合深度用户</p>
+      </div>
+      <div class="mb-4">
+        <span class="text-3xl font-bold" style="color: var(--yx-text-primary);" id="price-premium-monthly">¥59</span><span class="text-sm font-medium" style="color: var(--yx-text-secondary);" id="price-premium-period-monthly">/月</span>
+        <span class="text-3xl font-bold hidden" style="color: var(--yx-text-primary);" id="price-premium-yearly">¥47</span><span class="text-sm font-medium hidden" style="color: var(--yx-text-secondary);" id="price-premium-period-yearly">/月</span>
+      </div>
+      <ul class="space-y-2.5 mb-5">
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">包含畅聊全部功能</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">100轮对话记忆</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">高级AI模型</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="var(--yx-primary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span class="text-sm font-medium" style="color: var(--yx-text-primary);">专属客服</span>
+        </li>
+      </ul>
+      <button data-dom-id="cta-pay" class="w-full h-12 rounded-full text-sm font-bold transition-all duration-200 active:scale-[0.98] cursor-pointer" style="border: 2px solid var(--yx-primary); color: var(--yx-primary); background-color: transparent;"
+        ontouchstart="this.style.backgroundColor='var(--yx-primary-light)'"
+        ontouchend="this.style.backgroundColor='transparent'"
+        onmouseover="this.style.backgroundColor='var(--yx-primary-light)'"
+        onmouseout="this.style.backgroundColor='transparent'">
+        立即订阅
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       FAQ SECTION
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="px-4 pt-4 pb-6">
+    <h2 class="text-lg font-bold mb-4" style="color: var(--yx-text-primary); font-family: var(--yx-font-display);">
+      常见问题
+    </h2>
+    <div class="space-y-3">
+
+      <!-- FAQ 1 -->
+      <div class="rounded-xl overflow-hidden" style="background-color: var(--yx-surface); border: 1px solid var(--yx-border-light);">
+        <button class="faq-toggle w-full flex items-center justify-between px-4 py-3.5 cursor-pointer" style="background: none; border: none; font-family: var(--yx-font-sans);" aria-expanded="false">
+          <span class="text-sm font-semibold text-left" style="color: var(--yx-text-primary);">订阅后可以随时取消吗？</span>
+          <svg class="faq-chevron w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="var(--yx-text-tertiary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer px-4 pb-0">
+          <p class="text-sm leading-relaxed" style="color: var(--yx-text-secondary);">当然可以，你可以在个人中心随时取消订阅，取消后当前周期内仍可使用全部功能。</p>
+        </div>
+      </div>
+
+      <!-- FAQ 2 -->
+      <div class="rounded-xl overflow-hidden" style="background-color: var(--yx-surface); border: 1px solid var(--yx-border-light);">
+        <button class="faq-toggle w-full flex items-center justify-between px-4 py-3.5 cursor-pointer" style="background: none; border: none; font-family: var(--yx-font-sans);" aria-expanded="false">
+          <span class="text-sm font-semibold text-left" style="color: var(--yx-text-primary);">订阅和免费版有什么区别？</span>
+          <svg class="faq-chevron w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="var(--yx-text-tertiary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer px-4 pb-0">
+          <p class="text-sm leading-relaxed" style="color: var(--yx-text-secondary);">订阅用户享受无限消息、更长对话记忆、全部 AI 角色和专属功能。</p>
+        </div>
+      </div>
+
+      <!-- FAQ 3 -->
+      <div class="rounded-xl overflow-hidden" style="background-color: var(--yx-surface); border: 1px solid var(--yx-border-light);">
+        <button class="faq-toggle w-full flex items-center justify-between px-4 py-3.5 cursor-pointer" style="background: none; border: none; font-family: var(--yx-font-sans);" aria-expanded="false">
+          <span class="text-sm font-semibold text-left" style="color: var(--yx-text-primary);">支持哪些支付方式？</span>
+          <svg class="faq-chevron w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="var(--yx-text-tertiary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer px-4 pb-0">
+          <p class="text-sm leading-relaxed" style="color: var(--yx-text-secondary);">目前支持支付宝和微信支付。</p>
+        </div>
+      </div>
+
+      <!-- FAQ 4 -->
+      <div class="rounded-xl overflow-hidden" style="background-color: var(--yx-surface); border: 1px solid var(--yx-border-light);">
+        <button class="faq-toggle w-full flex items-center justify-between px-4 py-3.5 cursor-pointer" style="background: none; border: none; font-family: var(--yx-font-sans);" aria-expanded="false">
+          <span class="text-sm font-semibold text-left" style="color: var(--yx-text-primary);">年付套餐如何计费？</span>
+          <svg class="faq-chevron w-4 h-4 flex-shrink-0 ml-2" fill="none" stroke="var(--yx-text-tertiary)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-answer px-4 pb-0">
+          <p class="text-sm leading-relaxed" style="color: var(--yx-text-secondary);">年付套餐一次性支付全年费用，享受 8 折优惠，平均每月更划算。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BOTTOM TAB BAR (fixed)
+     ═══════════════════════════════════════════════════════════ -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 tab-bar-safe" style="background-color: var(--yx-surface); border-top: 1px solid var(--yx-border-light);">
+  <div class="flex items-center justify-around h-14">
+    <!-- Tab: 首页 -->
+    <a href="#" data-dom-id="nav-home" class="flex flex-col items-center justify-center gap-0.5 no-underline flex-1 py-1 transition-colors duration-200" style="color: var(--yx-text-tertiary);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span class="text-xs font-medium">首页</span>
+    </a>
+    <!-- Tab: 角色 -->
+    <a href="#" data-dom-id="nav-roles" class="flex flex-col items-center justify-center gap-0.5 no-underline flex-1 py-1 transition-colors duration-200" style="color: var(--yx-text-tertiary);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <span class="text-xs font-medium">角色</span>
+    </a>
+    <!-- Tab: 订阅 (active) -->
+    <a href="#" class="flex flex-col items-center justify-center gap-0.5 no-underline flex-1 py-1 transition-colors duration-200" style="color: var(--yx-primary);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+        <line x1="1" y1="10" x2="23" y2="10"/>
+      </svg>
+      <span class="text-xs font-semibold">订阅</span>
+    </a>
+    <!-- Tab: 我的 -->
+    <a href="#" class="flex flex-col items-center justify-center gap-0.5 no-underline flex-1 py-1 transition-colors duration-200" style="color: var(--yx-text-tertiary);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span class="text-xs font-medium">我的</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     INLINE SCRIPTS
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  // FAQ accordion
+  var faqToggles = document.querySelectorAll('.faq-toggle');
+  faqToggles.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var answer = this.nextElementSibling;
+      var chevron = this.querySelector('.faq-chevron');
+      var isOpen = answer.classList.contains('open');
+
+      // Close all others
+      document.querySelectorAll('.faq-answer.open').forEach(function(a) {
+        a.classList.remove('open');
+        a.style.paddingBottom = '0';
+      });
+      document.querySelectorAll('.faq-chevron.open').forEach(function(c) {
+        c.classList.remove('open');
+      });
+      document.querySelectorAll('.faq-toggle').forEach(function(b) {
+        b.setAttribute('aria-expanded', 'false');
+      });
+
+      // Toggle current
+      if (!isOpen) {
+        answer.classList.add('open');
+        answer.style.paddingBottom = '14px';
+        chevron.classList.add('open');
+        this.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  // Billing toggle (monthly / yearly)
+  var toggle = document.getElementById('billingToggle');
+  var dot = document.getElementById('toggleDot');
+  var labelMonthly = document.getElementById('label-monthly');
+  var labelYearly = document.getElementById('label-yearly');
+  var isYearly = false;
+
+  var monthlyEls = [
+    document.getElementById('price-chat-monthly'),
+    document.getElementById('price-chat-period-monthly'),
+    document.getElementById('price-premium-monthly'),
+    document.getElementById('price-premium-period-monthly')
+  ];
+  var yearlyEls = [
+    document.getElementById('price-chat-yearly'),
+    document.getElementById('price-chat-period-yearly'),
+    document.getElementById('price-premium-yearly'),
+    document.getElementById('price-premium-period-yearly')
+  ];
+
+  if (toggle) {
+    toggle.addEventListener('click', function() {
+      isYearly = !isYearly;
+      if (isYearly) {
+        dot.style.transform = 'translateX(20px)';
+        toggle.style.backgroundColor = 'var(--yx-primary)';
+        labelMonthly.style.color = 'var(--yx-text-tertiary)';
+        labelMonthly.style.fontWeight = '500';
+        labelYearly.style.color = 'var(--yx-text-primary)';
+        labelYearly.style.fontWeight = '600';
+        monthlyEls.forEach(function(el) { if (el) el.classList.add('hidden'); });
+        yearlyEls.forEach(function(el) { if (el) el.classList.remove('hidden'); });
+      } else {
+        dot.style.transform = 'translateX(0)';
+        toggle.style.backgroundColor = 'var(--yx-border)';
+        labelMonthly.style.color = 'var(--yx-text-primary)';
+        labelMonthly.style.fontWeight = '600';
+        labelYearly.style.color = 'var(--yx-text-tertiary)';
+        labelYearly.style.fontWeight = '500';
+        monthlyEls.forEach(function(el) { if (el) el.classList.remove('hidden'); });
+        yearlyEls.forEach(function(el) { if (el) el.classList.add('hidden'); });
+      }
+    });
+  }
+})();
+</script>
+
+
+    <style>
+      * { box-sizing: border-box; }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+      /* FAQ accordion */
+      .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease, padding 0.3s ease;
+      }
+      .faq-answer.open {
+        max-height: 200px;
+        padding-top: 12px;
+      }
+      .faq-chevron {
+        transition: transform 0.3s ease;
+      }
+      .faq-chevron.open {
+        transform: rotate(180deg);
+      }
+      /* Bottom tab bar safe area */
+      .tab-bar-safe {
+        padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      }
+    </style>
+</body>
+</html>
