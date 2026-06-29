@@ -14,6 +14,7 @@ import {
   renameUserSticker,
 } from '../../api/stickers'
 import { useCachedFetch } from '../../composables/useCachedFetch'
+import { resolveApiError } from '../../api/http'
 
 const emit = defineEmits(['back'])
 
@@ -65,8 +66,8 @@ async function loadAll() {
       myStickers.value = myRes.data.stickers || []
       activePackId.value = myRes.data.activePackId
     }
-  } catch {
-    ElMessage.error('加载失败')
+  } catch (error) {
+    ElMessage.error(resolveApiError(error, '加载失败'))
   }
 }
 
@@ -78,8 +79,8 @@ async function selectPack(pack) {
     await setActiveStickerPack(newId)
     activePackId.value = newId
     ElMessage.success(newId ? `已选择「${pack.name}」` : '已取消选择')
-  } catch {
-    ElMessage.error('设置失败')
+  } catch (error) {
+    ElMessage.error(resolveApiError(error, '设置失败'))
   }
 }
 
@@ -98,8 +99,8 @@ async function expandPack(pack) {
       const res = await fetchStickersInPack(pack.id)
       expandedStickers.value = res.data || []
     }
-  } catch {
-    ElMessage.error('加载失败')
+  } catch (error) {
+    ElMessage.error(resolveApiError(error, '加载失败'))
   } finally {
     expandedLoading.value = false
   }
@@ -142,8 +143,8 @@ async function confirmUpload() {
     if (expandedPackId.value === myPack.value.id) {
       expandedStickers.value = myStickers.value
     }
-  } catch {
-    ElMessage.error('上传失败')
+  } catch (error) {
+    ElMessage.error(resolveApiError(error, '上传失败'))
   } finally {
     uploading.value = false
   }
@@ -174,8 +175,8 @@ async function confirmRename(item) {
     const idx = myStickers.value.findIndex(s => s.id === item.id)
     if (idx !== -1) myStickers.value.splice(idx, 1, { ...item, displayName: name })
     ElMessage.success('已重命名')
-  } catch {
-    ElMessage.error('重命名失败')
+  } catch (error) {
+    ElMessage.error(resolveApiError(error, '重命名失败'))
   } finally {
     renamingId.value = null
   }
@@ -198,8 +199,8 @@ async function removeSticker(item) {
     if (expandedPackId.value === myPack.value.id) {
       expandedStickers.value = myStickers.value
     }
-  } catch (e) {
-    if (e !== 'cancel') ElMessage.error('删除失败')
+  } catch (error) {
+    if (error !== 'cancel') ElMessage.error(resolveApiError(error, '删除失败'))
   }
 }
 
@@ -335,7 +336,10 @@ onMounted(() => {
               </div>
               <div v-for="s in myStickers" :key="s.id" class="sb-sticker">
                 <img :src="getUserStickerImageUrl(s.id)" :alt="s.displayName" loading="lazy" />
-                <span v-if="renamingId !== s.id" @dblclick="startRename(s)">{{ s.displayName }}</span>
+                <span v-if="renamingId !== s.id" class="sb-sticker-name" @dblclick="startRename(s)">
+                  {{ s.displayName }}
+                  <svg class="sb-edit-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" @click.stop="startRename(s)"><path d="M11.5 2.5l2 2-8 8H3.5v-2l8-8z"/></svg>
+                </span>
                 <input
                   v-else
                   v-model="renamingValue"
@@ -509,6 +513,15 @@ onMounted(() => {
   font-size: 10px; color: #888; text-align: center;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 68px;
 }
+.sb-sticker-name {
+  display: inline-flex; align-items: center; gap: 2px;
+}
+.sb-edit-icon {
+  width: 10px; height: 10px; color: #bbb; flex-shrink: 0; cursor: pointer;
+  opacity: 0; transition: opacity 0.15s;
+}
+.sb-sticker:hover .sb-edit-icon { opacity: 1; }
+.sb-edit-icon:hover { color: #409eff; }
 .sb-sticker-ro { cursor: default; }
 .sb-x {
   position: absolute; top: 3px; right: 3px;

@@ -21,6 +21,7 @@ export function clearStoredSession() {
   sessionStorage.removeItem('yunxi_authenticated')
   sessionStorage.removeItem(USER_STORAGE_KEY)
   sessionStorage.removeItem('yunxi_token')
+  sessionStorage.removeItem('yunxi_session_validated')
   localStorage.removeItem('yunxi_token')
   localStorage.removeItem('yunxi_user')
 }

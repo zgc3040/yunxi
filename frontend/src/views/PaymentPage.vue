@@ -22,7 +22,7 @@ const purchaseNotice = ref('')
 const pendingAlipayFormHtml = ref('')
 const showAlipayFallback = ref(false)
 let alipayFallbackTimer = null
-const PAYMENT_ORIGIN = 'https://niuma.tech'
+const PAYMENT_ORIGIN = import.meta.env.VITE_PAYMENT_ORIGIN || window.location.origin
 
 const planCode = computed(() => String(route.query.planCode || ''))
 const selectedPlan = computed(() => (plans.value || []).find((plan) => plan.code === planCode.value))

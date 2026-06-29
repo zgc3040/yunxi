@@ -67,7 +67,7 @@ const emit = defineEmits(['update:visible', 'refresh', 'close'])
       </div>
       <template v-else>
         <div class="qr-shell">
-          <img class="qr-code" :src="bindQrImageUrl || bindInfo.qrCodeText || bindInfo.qrCodeUrl" alt="微信 iLink 登录二维码" />
+          <img class="qr-code" :src="bindQrImageUrl || bindInfo.qrCodeUrl" alt="微信 iLink 登录二维码" />
         </div>
         <div class="bind-state-row">
           <span>{{ bindStatusText }}</span>

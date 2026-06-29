@@ -1,6 +1,6 @@
 <script setup>
 import '../../css/role-detail.css'
-import { reactive, watch, nextTick } from 'vue'
+import { reactive, ref, watch, nextTick } from 'vue'
 import { resolveAvatarUrl } from '../../utils/userAvatar'
 
 const props = defineProps({
@@ -15,6 +15,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:visible', 'bind', 'save', 'cancel'])
+
+const textareaRefs = ref([])
 
 const editForm = reactive({
   description: '',
@@ -45,7 +47,7 @@ function autoResize(e) {
 function onEditModeEnter() {
   syncFormFromRole()
   nextTick(() => {
-    document.querySelectorAll('.detail-edit-field textarea').forEach((el) => autoResize(el))
+    Object.values(textareaRefs.value).forEach((el) => { if (el) autoResize(el) })
   })
 }
 
@@ -107,6 +109,7 @@ const editFields = [
         <div v-for="field in editFields" :key="field.key" class="detail-edit-field">
           <label>{{ field.label }}</label>
           <textarea
+            :ref="el => { if (el) textareaRefs.value[field.key] = el }"
             v-model="editForm[field.key]"
             :placeholder="field.placeholder"
             rows="2"

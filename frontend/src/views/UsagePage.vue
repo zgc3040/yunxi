@@ -86,7 +86,7 @@ onMounted(loadPageData)
 </script>
 
 <template>
-  <main class="app-page usage-page mobile-shell">
+  <main v-loading="loading" class="app-page usage-page mobile-shell">
     <button class="usage-back" type="button" @click="goBack">‹</button>
 
     <section class="usage-hero">

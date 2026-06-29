@@ -16,6 +16,8 @@ const links = [
   { label: '用户须知', to: '/notice' },
   { label: '联系我们', to: '/contact' },
 ]
+
+const appVersion = __APP_VERSION__
 </script>
 
 <template>
@@ -44,7 +46,7 @@ const links = [
         创建有名字、人设、记忆和边界的专属角色<br>
         扫码绑定后直接在微信里聊天
       </p>
-      <p class="about-version">v1.0.0</p>
+      <p class="about-version">v{{ appVersion }}</p>
     </section>
   </main>
 </template>

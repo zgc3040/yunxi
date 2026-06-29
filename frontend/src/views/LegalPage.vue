@@ -45,7 +45,7 @@ watch(contentType, loadContent)
     </button>
     <article class="legal-card">
       <h1>{{ content.title }}</h1>
-      <div class="legal-content">{{ content.content }}</div>
+      <div class="legal-content" v-html="content.content"></div>
     </article>
   </main>
 </template>

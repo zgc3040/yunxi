@@ -6,6 +6,7 @@ import { ElMessage } from 'element-plus'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import { fetchCaptcha, fetchCurrentQuota, loginWithSmsCode, sendSmsCode } from '../api/auth'
 import { resolveApiError } from '../api/http'
+import { isValidPhone } from '../utils/validation'
 import { useAuthStore } from '../stores/auth'
 
 const route = useRoute()
@@ -19,6 +20,7 @@ const loadingCode = ref(false)
 const loggingIn = ref(false)
 const countdown = ref(0)
 const debugCode = ref('')
+const isDev = import.meta.env.DEV
 const agreed = ref(false)
 
 // Slider captcha state
@@ -38,7 +40,7 @@ const sliderStartX = ref(0)
 const sliderMaxX = ref(0)
 
 const canSendCode = computed(() => {
-  if (!/^1[3-9]\d{9}$/.test(phone.value) || countdown.value > 0) return false
+  if (!isValidPhone(phone.value) || countdown.value > 0) return false
   if (captchaRequired.value && !captchaVerified.value) return false
   return true
 })
@@ -113,7 +115,7 @@ async function onSliderEnd() {
 }
 
 async function handleSendCode() {
-  if (!/^1[3-9]\d{9}$/.test(phone.value)) {
+  if (!isValidPhone(phone.value)) {
     ElMessage.warning('请输入正确的手机号')
     return
   }
@@ -138,7 +140,7 @@ async function handleLogin() {
     ElMessage.warning('请先阅读并同意使用协议')
     return
   }
-  if (!/^1[3-9]\d{9}$/.test(phone.value) || !/^\d{6}$/.test(code.value)) {
+  if (!isValidPhone(phone.value) || !/^\d{6}$/.test(code.value)) {
     ElMessage.warning('请输入手机号和 6 位验证码')
     return
   }
@@ -273,7 +275,7 @@ onUnmounted(() => {
         <span>新用户首次登录即自动注册</span>
       </div>
 
-      <p v-if="debugCode" class="debug-code">验证码：{{ debugCode }}</p>
+      <p v-if="debugCode && isDev" class="debug-code">验证码：{{ debugCode }}</p>
 
       <el-button
         class="login-submit"

@@ -7,10 +7,13 @@ import { fetchCurrentUser, logout, sendChangePhoneSmsCode, toggleYouthMode, upda
 import { resolveApiError } from '../api/http'
 import { useAuthStore } from '../stores/auth'
 import { resolveUserAvatarUrl } from '../utils/userAvatar'
+import { isValidPhone } from '../utils/validation'
+import { maskPhone } from '../utils/format'
 import StickerBrowser from './user/StickerBrowser.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
+
 const loading = ref(false)
 const saving = ref(false)
 const nicknameDialogVisible = ref(false)
@@ -130,7 +133,7 @@ function openPhoneDialog() {
 
 async function sendPhoneCode() {
   const phone = phoneForm.phone.trim()
-  if (!/^1[3-9]\d{9}$/.test(phone)) {
+  if (!isValidPhone(phone)) {
     ElMessage.warning('请输入正确的手机号')
     return
   }
@@ -169,7 +172,7 @@ function stopPhoneCountdown() {
 
 async function submitPhoneChange() {
   const phone = phoneForm.phone.trim()
-  if (!/^1[3-9]\d{9}$/.test(phone)) {
+  if (!isValidPhone(phone)) {
     ElMessage.warning('请输入正确的手机号')
     return
   }
@@ -284,7 +287,7 @@ onUnmounted(() => {
           </button>
           <button type="button" @click="openPhoneDialog">
             <span>手机号</span>
-            <strong>{{ user.phone || '未绑定' }}</strong>
+            <strong>{{ user.phone ? maskPhone(user.phone) : '未绑定' }}</strong>
             <i>›</i>
           </button>
           <div class="no-arrow">
@@ -373,7 +376,7 @@ onUnmounted(() => {
       >
         <div class="phone-change-body">
           <h3>更换手机号</h3>
-          <p class="phone-change-current">当前手机号：{{ user.phone || '未绑定' }}</p>
+          <p class="phone-change-current">当前手机号：{{ user.phone ? maskPhone(user.phone) : '未绑定' }}</p>
         </div>
         <div class="phone-change-fields">
           <label class="phone-field-group">

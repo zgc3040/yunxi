@@ -26,3 +26,7 @@ export function resolveAvatarUrl(url) {
   }
   return url
 }
+
+export function resolveUserDisplayName(user) {
+  return user?.displayName || user?.nickname || '用户'
+}

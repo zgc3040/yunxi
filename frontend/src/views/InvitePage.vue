@@ -6,6 +6,7 @@ import { ElMessage } from 'element-plus'
 import { bindInviteCode, fetchInvitationRecords, fetchInvitationSummary } from '../api/invitation'
 import { fetchCurrentQuota } from '../api/auth'
 import { resolveApiError } from '../api/http'
+import { formatTokenQuota } from '../utils/format'
 import { useAuthStore } from '../stores/auth'
 
 const router = useRouter()
@@ -22,37 +23,7 @@ const successDialogVisible = ref(false)
 const successRewardInfo = ref('')
 
 const quotaPercent = computed(() => quota.value?.remainingPercent ?? 0)
-const fallbackInviteCode = computed(() => {
-  const userId = authStore.user?.id
-  if (!userId) {
-    return ''
-  }
-  return createInviteCode(Number(userId))
-})
-const displayInviteCode = computed(() => summary.value?.inviteCode || fallbackInviteCode.value)
-
-function formatTokenQuota(value) {
-  if (!value) {
-    return '0 token'
-  }
-  if (value >= 10000) {
-    return `${Math.round(value / 10000)} 万 token`
-  }
-  return `${value} token`
-}
-
-function createInviteCode(userId) {
-  const codeSpace = 26 ** 5
-  const multiplier = 7919
-  const offset = 104729
-  let encoded = ((userId * multiplier + offset) % codeSpace + codeSpace) % codeSpace
-  const chars = Array.from({ length: 5 }, () => 'A')
-  for (let index = chars.length - 1; index >= 0; index -= 1) {
-    chars[index] = String.fromCharCode(65 + (encoded % 26))
-    encoded = Math.floor(encoded / 26)
-  }
-  return chars.join('')
-}
+const displayInviteCode = computed(() => summary.value?.inviteCode || '')
 
 async function loadPageData() {
   loading.value = true
@@ -108,12 +79,11 @@ function goBack() {
   router.push({ name: 'me' })
 }
 
-onMounted(loadPageData)
-
 onMounted(() => {
   if (typeof route.query.inviteCode === 'string') {
     inviteCodeInput.value = route.query.inviteCode
   }
+  loadPageData()
 })
 </script>
 

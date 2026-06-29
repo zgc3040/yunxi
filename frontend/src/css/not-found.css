@@ -1,0 +1,51 @@
+.not-found-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+}
+
+.not-found-content {
+  text-align: center;
+}
+
+.not-found-code {
+  font-size: 120px;
+  font-weight: 800;
+  color: var(--el-color-primary-light-7, #c0c4cc);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.not-found-content h1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--el-text-color-primary, #303133);
+  margin-bottom: 8px;
+}
+
+.not-found-content p {
+  font-size: 14px;
+  color: var(--el-text-color-secondary, #909399);
+  margin-bottom: 32px;
+}
+
+.not-found-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 32px;
+  border-radius: 8px;
+  border: none;
+  background: var(--el-color-primary, #409eff);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.not-found-btn:hover {
+  opacity: 0.85;
+}

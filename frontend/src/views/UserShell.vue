@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { fetchCurrentUser, logout } from '../api/auth'
 import { useAuthStore } from '../stores/auth'
-import { resolveUserAvatarUrl } from '../utils/userAvatar'
+import { resolveUserAvatarUrl, resolveUserDisplayName } from '../utils/userAvatar'
 import { useWechatBind } from '../composables/useWechatBind'
 import { useQuotaRefresh } from '../composables/useQuotaRefresh'
 import { useAnnouncementRefresh } from '../composables/useAnnouncementRefresh'
@@ -107,12 +107,6 @@ function handleMeShortcut(type) {
   if (type === 'invite') { router.push({ name: 'invite' }); return }
   if (type === 'settings') { router.push({ name: 'settings' }); return }
   ElMessage.info('功能正在接入中')
-}
-
-function resolveUserDisplayName(user) {
-  if (user?.displayName) return user.displayName
-  if (user?.phone && user.phone.length >= 4) return `用户${user.phone.slice(-4)}`
-  return user?.nickname || '用户'
 }
 
 onMounted(async () => {

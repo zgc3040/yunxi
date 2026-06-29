@@ -129,7 +129,10 @@ function goSubscribe() {
 
         <div class="result-actions">
           <button v-if="success" class="result-btn primary" @click="goHome">进入首页</button>
-          <button v-else class="result-btn primary" @click="goSubscribe">返回订阅</button>
+          <template v-else>
+            <button class="result-btn primary" @click="goSubscribe">返回订阅</button>
+            <button class="result-btn ghost" @click="goHome">返回首页</button>
+          </template>
           <button v-if="!success && !failed" class="result-btn ghost" @click="goSubscribe">返回订阅页</button>
         </div>
       </template>

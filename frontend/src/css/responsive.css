@@ -158,8 +158,18 @@
     width: 100%;
   }
 
+  .card-actions .role-action.edit,
+  .card-actions .role-action.danger {
+    grid-column: auto;
+  }
+
   .role-action {
     min-height: 48px;
+    font-size: 13px;
+    padding: 0 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .role-section,
