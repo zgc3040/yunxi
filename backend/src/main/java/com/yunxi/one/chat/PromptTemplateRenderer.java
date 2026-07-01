@@ -156,6 +156,7 @@ public class PromptTemplateRenderer {
     }
 
     private static final DateTimeFormatter CTX_TIME_FMT = DateTimeFormatter.ofPattern("MM-dd HH:mm");
+    private static final DateTimeFormatter CTX_DATE_FMT = DateTimeFormatter.ofPattern("MM-dd");
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
 
     private String renderRecentContext(List<ConversationTurn> recentTurns) {
@@ -164,10 +165,17 @@ public class PromptTemplateRenderer {
         }
         StringBuilder builder = new StringBuilder();
         builder.append("以下是你与用户的历史对话记录，时间是当时的聊天时间，不是现在。当前时间以【实时环境】为准。\n");
-        for (ConversationTurn turn : recentTurns) {
+        int lastIndex = recentTurns.size() - 1;
+        for (int i = 0; i < recentTurns.size(); i++) {
+            ConversationTurn turn = recentTurns.get(i);
             String timePrefix = "";
             if (turn.getTimestamp() != null) {
-                timePrefix = "[" + turn.getTimestamp().atZoneSameInstant(ZONE).format(CTX_TIME_FMT) + "] ";
+                var zdt = turn.getTimestamp().atZoneSameInstant(ZONE);
+                // 最近一轮保留完整时间，更早的只保留日期
+                String timeStr = (i == lastIndex)
+                        ? zdt.format(CTX_TIME_FMT)
+                        : zdt.format(CTX_DATE_FMT);
+                timePrefix = "[" + timeStr + "] ";
             }
             builder.append(timePrefix).append("用户：").append(safe(turn.getUser())).append('\n');
             builder.append(timePrefix).append("角色：").append(safe(turn.getAssistant())).append('\n');
