@@ -139,11 +139,8 @@ onMounted(() => {
     <section v-if="records.length" class="invite-records">
       <h2>邀请记录</h2>
       <article v-for="record in records" :key="record.id">
-        <div>
-          <strong>{{ record.inviteeNickname }}</strong>
-          <span>{{ record.inviteePhoneMask }}</span>
-        </div>
-        <p>+{{ formatTokenQuota(record.rewardQuota) }}</p>
+        <strong>{{ record.inviteeNickname }}</strong>
+        <span>{{ record.inviteePhoneMask }}</span>
       </article>
     </section>
 

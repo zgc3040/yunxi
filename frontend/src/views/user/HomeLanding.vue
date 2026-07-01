@@ -5,10 +5,13 @@ import { useRouter } from 'vue-router'
 import { fetchPublicContentConfig, fetchHomeCards } from '../../api/content'
 import { useAuthStore } from '../../stores/auth'
 import { resolveAvatarUrl } from '../../utils/userAvatar'
+import { useCachedFetch } from '../../composables/useCachedFetch'
 
 const emit = defineEmits(['open-agents'])
 const router = useRouter()
 const authStore = useAuthStore()
+
+const cardsCache = useCachedFetch({ key: 'yunxi_home_cards', fetcher: fetchHomeCards, ttl: 60 * 60 * 1000 })
 
 const avatarUrl = ref('')
 const resolvedAvatarUrl = computed(() => resolveAvatarUrl(avatarUrl.value))
@@ -111,12 +114,8 @@ async function loadCharDelay() {
 }
 
 async function loadCards() {
-  try {
-    const response = await fetchHomeCards()
-    homeCards.value = response.data || []
-  } catch {
-    homeCards.value = []
-  }
+  await cardsCache.load().catch(() => {})
+  homeCards.value = cardsCache.data.value || []
 }
 
 function scrollToBottom() {

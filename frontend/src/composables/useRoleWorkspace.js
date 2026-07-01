@@ -162,6 +162,24 @@ export function useRoleWorkspace({ isLoggedIn, goLogin, onBind }) {
     customDialogVisible.value = true
   }
 
+  function openEditCustomRole(role) {
+    if (!isLoggedIn.value) { goLogin(); return }
+    editingCustomRoleId.value = role.roleKey
+    customRoleForm.value = {
+      name: role.name || '',
+      avatarUrl: role.avatarUrl || '',
+      description: role.description || '',
+      tags: Array.isArray(role.tags) ? role.tags.join(', ') : (role.tags || ''),
+      personality: role.personality || '',
+      background: role.background || '',
+      relationship: role.relationship || '',
+      speakingStyle: role.speakingStyle || '',
+      boundaries: role.boundaries || '',
+      activeMessageEnabled: role.activeMessageEnabled || false,
+    }
+    customDialogVisible.value = true
+  }
+
   async function saveCustomRole() {
     if (!isLoggedIn.value) { goLogin(); return }
     savingCustomRole.value = true
@@ -205,7 +223,7 @@ export function useRoleWorkspace({ isLoggedIn, goLogin, onBind }) {
     editingCustomRoleId, roleCategory, customRoleForm, platformRoles, myRoles, roleProfile,
     editMode, savingRoleEdit,
     loadRoles, openRole, openEditRole, saveRoleEdit, cancelRoleEdit,
-    handleBindFromDetail, openCreateCustomRole,
+    handleBindFromDetail, openCreateCustomRole, openEditCustomRole,
     saveCustomRole, removeCustomRole,
   }
 }

@@ -109,7 +109,7 @@ const editFields = [
         <div v-for="field in editFields" :key="field.key" class="detail-edit-field">
           <label>{{ field.label }}</label>
           <textarea
-            :ref="el => { if (el) textareaRefs.value[field.key] = el }"
+            :ref="el => { if (el) textareaRefs[field.key] = el }"
             v-model="editForm[field.key]"
             :placeholder="field.placeholder"
             rows="2"

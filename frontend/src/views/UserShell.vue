@@ -57,7 +57,7 @@ const {
   editingCustomRoleId, roleCategory, customRoleForm, platformRoles, myRoles, roleProfile,
   editMode, savingRoleEdit,
   loadRoles, openRole, openEditRole, saveRoleEdit, cancelRoleEdit,
-  handleBindFromDetail, openCreateCustomRole,
+  handleBindFromDetail, openCreateCustomRole, openEditCustomRole,
   saveCustomRole, removeCustomRole,
 } = useRoleWorkspace({ isLoggedIn, goLogin, onBind: startBind })
 
@@ -188,7 +188,7 @@ watch([activeTab, isLoggedIn], () => {
                   type="button"
                   @click="startBind(role)"
                 >{{ role.bindStatus === 'INACTIVE' ? '待激活' : '绑定微信' }}</button>
-                <button class="role-action edit" type="button" @click="openEditRole(role)">编辑</button>
+                <button class="role-action edit" type="button" @click="openEditCustomRole(role)">编辑</button>
                 <button class="role-action danger" type="button" @click="removeCustomRole(role)">删除</button>
               </div>
             </article>

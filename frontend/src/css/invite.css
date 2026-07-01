@@ -177,8 +177,7 @@
 }
 
 .invite-rule-card div,
-.invite-records article,
-.invite-records article > div {
+.invite-records article {
   display: flex;
   align-items: center;
 }
@@ -200,10 +199,6 @@
   border-radius: 18px;
   padding: 14px 16px;
   background: rgba(255, 255, 255, 0.58);
-}
-
-.invite-records article > div {
-  gap: 10px;
 }
 
 .invite-records strong {

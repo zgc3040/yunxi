@@ -9,7 +9,10 @@ import { resolveAvatarUrl } from '../../utils/userAvatar'
 const props = defineProps({
   visible: Boolean,
   editingRoleId: String,
-  form: Object,
+  form: {
+    type: Object,
+    default: () => ({ name: '', avatarUrl: '', description: '', tags: '', personality: '', background: '', speakingStyle: '', relationship: '', boundaries: '', activeMessageEnabled: false }),
+  },
   saving: Boolean,
 })
 

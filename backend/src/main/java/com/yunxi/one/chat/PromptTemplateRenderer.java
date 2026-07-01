@@ -163,27 +163,16 @@ public class PromptTemplateRenderer {
             return "暂无近期上下文。";
         }
         StringBuilder builder = new StringBuilder();
+        builder.append("以下是你与用户的历史对话记录，时间是当时的聊天时间，不是现在。当前时间以【实时环境】为准。\n");
         for (ConversationTurn turn : recentTurns) {
             String timePrefix = "";
             if (turn.getTimestamp() != null) {
-                String timeStr = turn.getTimestamp().atZoneSameInstant(ZONE).format(CTX_TIME_FMT);
-                int hour = turn.getTimestamp().atZoneSameInstant(ZONE).getHour();
-                timePrefix = "[" + timeStr + " " + timePeriod(hour) + "] ";
+                timePrefix = "[" + turn.getTimestamp().atZoneSameInstant(ZONE).format(CTX_TIME_FMT) + "] ";
             }
             builder.append(timePrefix).append("用户：").append(safe(turn.getUser())).append('\n');
             builder.append(timePrefix).append("角色：").append(safe(turn.getAssistant())).append('\n');
         }
         return builder.toString();
-    }
-
-    private String timePeriod(int hour) {
-        if (hour >= 0 && hour < 6) return "凌晨";
-        if (hour >= 6 && hour < 9) return "早上";
-        if (hour >= 9 && hour < 12) return "上午";
-        if (hour >= 12 && hour < 14) return "中午";
-        if (hour >= 14 && hour < 18) return "下午";
-        if (hour >= 18 && hour < 22) return "晚上";
-        return "深夜";
     }
 
     private String safe(String value) {
