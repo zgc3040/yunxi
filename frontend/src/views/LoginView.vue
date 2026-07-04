@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <main class="auth-page login-page" :class="{ 'has-email-code': showEmailCode }">
     <header class="auth-header">
       <button class="auth-back" type="button" aria-label="返回首页" @click="router.push('/home')">
@@ -355,7 +355,7 @@ async function handleSubmit() {
       captchaCode: form.captchaCode
     });
     authStore.setSession(result.data.token, result.data.user);
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/home';
+    const redirect = safeRedirect(typeof route.query.redirect === 'string' ? route.query.redirect : '/home');
     router.replace(redirect);
   } catch (error) {
     errorMessage.value = resolveErrorMessage(error, '登录失败，请检查邮箱/手机号、密码和验证码');
@@ -397,7 +397,7 @@ async function handleMobileSubmit() {
       confirmPassword: needsMobileRegisterPassword.value ? form.mobileConfirmPassword : undefined
     });
     authStore.setSession(result.data.token, result.data.user);
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/home';
+    const redirect = safeRedirect(typeof route.query.redirect === 'string' ? route.query.redirect : '/home');
     router.replace(redirect);
   } catch (error) {
     errorMessage.value = resolveErrorMessage(error, '手机验证码登录失败');
@@ -578,6 +578,14 @@ function resolveErrorMessage(error: unknown, fallback: string) {
     }
   }
   return fallback;
+}
+
+// 安全修复：校验 redirect 必须是同站相对路径，防 //evil.com 开放重定向钓鱼
+function safeRedirect(value: string) {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) {
+    return '/home';
+  }
+  return value;
 }
 
 function isEmailAccount(account: string) {

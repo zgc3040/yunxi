@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -17,6 +19,8 @@ import java.util.Map;
 
 @Component
 public class DatabaseMigration {
+
+    private static final Logger log = LoggerFactory.getLogger(DatabaseMigration.class);
 
     private final DataSource dataSource;
     private final JdbcTemplate jdbcTemplate;
@@ -97,10 +101,23 @@ public class DatabaseMigration {
         if (count != null && count > 0) {
             return;
         }
+        // 安全修复：默认密码从环境变量读取，未配置时使用 Admin@123 并打印警告强制要求修改
+        String defaultPassword = System.getenv("YUNXI_ADMIN_DEFAULT_PASSWORD");
+        if (defaultPassword == null || defaultPassword.trim().isEmpty()) {
+            defaultPassword = "Admin@123";
+            log.warn("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+            log.warn("!! SECURITY WARNING: YUNXI_ADMIN_DEFAULT_PASSWORD 环境变量未设置");
+            log.warn("!! 使用默认密码 admin/Admin@123，请在登录后立即修改！");
+            log.warn("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+        }
+        String defaultUsername = System.getenv("YUNXI_ADMIN_DEFAULT_USERNAME");
+        if (defaultUsername == null || defaultUsername.trim().isEmpty()) {
+            defaultUsername = "admin";
+        }
         jdbcTemplate.update(
                 "INSERT INTO admin_account (username, password_hash) VALUES (?, ?)",
-                "admin",
-                passwordEncoder.encode("Admin@123")
+                defaultUsername,
+                passwordEncoder.encode(defaultPassword)
         );
     }
 

@@ -325,15 +325,37 @@ public class AdminRepository {
     }
 
     public void deleteUser(Long id) {
+        // 安全修复：清理所有关联表，避免孤儿数据破坏一致性
         jdbcTemplate.update("DELETE FROM ai_generation_record WHERE user_id = ?", id);
         jdbcTemplate.update("DELETE FROM member_order WHERE user_id = ?", id);
+        // 删除前先把该用户作为代理产生的佣金记录、提现订单清掉
+        jdbcTemplate.update("DELETE FROM agent_withdrawal_order WHERE user_id = ?", id);
+        jdbcTemplate.update("DELETE FROM agent_commission_record WHERE agent_user_id = ?", id);
+        jdbcTemplate.update("DELETE FROM agent_commission_record WHERE invited_user_id = ?", id);
+        // 解除邀请关系，避免外键悬空
+        jdbcTemplate.update("UPDATE sys_user SET inviter_user_id = NULL WHERE inviter_user_id = ?", id);
+        // 删除该用户所有未过期 token，立即吊销会话
+        jdbcTemplate.update("DELETE FROM auth_token WHERE user_id = ?", id);
+        // 用户反馈置 user_id 为 NULL，保留审计记录
+        jdbcTemplate.update("UPDATE user_feedback SET user_id = NULL WHERE user_id = ?", id);
         jdbcTemplate.update("DELETE FROM sys_user WHERE id = ?", id);
     }
 
     public void deleteUsers(List<Long> ids) {
-        for (Long id : ids) {
-            deleteUser(id);
+        if (ids == null || ids.isEmpty()) {
+            return;
         }
+        // ponytail: 批量改 IN 查询，避免循环单条删除的 N 次 RTT
+        String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        jdbcTemplate.update("DELETE FROM ai_generation_record WHERE user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("DELETE FROM member_order WHERE user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("DELETE FROM agent_withdrawal_order WHERE user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("DELETE FROM agent_commission_record WHERE agent_user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("DELETE FROM agent_commission_record WHERE invited_user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("UPDATE sys_user SET inviter_user_id = NULL WHERE inviter_user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("DELETE FROM auth_token WHERE user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("UPDATE user_feedback SET user_id = NULL WHERE user_id IN (" + placeholders + ")", ids.toArray());
+        jdbcTemplate.update("DELETE FROM sys_user WHERE id IN (" + placeholders + ")", ids.toArray());
     }
 
     public long countTools(String keyword, String category) {

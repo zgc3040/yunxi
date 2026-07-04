@@ -257,6 +257,8 @@ let chatReplyVersion = 0;
 let copyTipTimer: number | undefined;
 let resultRemarRenderer: RemarRendererHandle | null = null;
 let resultRemarHost: HTMLElement | null = null;
+// 安全修复：SSE 流可被组件卸载中断，避免卸载后仍消费网络
+let streamAbortController: AbortController | null = null;
 
 const currentToolCode = computed(() => String(route.params.toolCode || ''));
 const fields = computed<AiToolInputField[]>(() => withArticleLengthField(tool.value));
@@ -282,6 +284,9 @@ onBeforeUnmount(() => {
   if (copyTipTimer) {
     window.clearTimeout(copyTipTimer);
   }
+  // 安全修复：组件卸载时中断未完成的 SSE 流
+  streamAbortController?.abort();
+  streamAbortController = null;
   resultRemarRenderer?.unmount();
   resultRemarRenderer = null;
 });
@@ -485,6 +490,7 @@ async function handleSubmit() {
   previewContent.value = '';
   generatedRecordId.value = null;
   remarRendered.value = false;
+  streamAbortController = new AbortController();
   try {
     await generateStream(
       {
@@ -504,7 +510,8 @@ async function handleSubmit() {
             generatedRecordId.value = recordId;
           }
         }
-      }
+      },
+      streamAbortController.signal
     );
     if (!previewContent.value.trim()) {
       throw new Error('生成失败，请稍后重试');

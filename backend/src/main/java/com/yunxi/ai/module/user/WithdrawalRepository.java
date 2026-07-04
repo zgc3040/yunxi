@@ -55,6 +55,19 @@ public class WithdrawalRepository {
         );
     }
 
+    /**
+     * 安全修复：在事务内锁住用户已结算佣金记录行，串行化并发提现，防止超额提现。
+     * ponytail: 持锁期间其他并发提现请求阻塞，校验金额读取的是持锁后的最新值。
+     * 升级路径是引入单独的 agent_balance 表 + 余额版本号，避免多行锁。
+     */
+    public void lockCommissionRecords(Long userId) {
+        jdbcTemplate.query(
+                "SELECT id FROM agent_commission_record WHERE agent_user_id = ? AND status = 'SETTLED' FOR UPDATE",
+                rs -> { /* 只为持锁，不消费结果 */ },
+                userId
+        );
+    }
+
     public List<WithdrawalOrderResponse> findUserWithdrawals(Long userId) {
         return findUserWithdrawals(userId, false);
     }

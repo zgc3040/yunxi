@@ -31,6 +31,9 @@ import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class AiGenerateService {
@@ -41,6 +44,14 @@ public class AiGenerateService {
     private static final String MARKDOWN_FORMAT_REQUIREMENT = "请使用 Markdown 格式输出。";
     private static final Set<String> SINGLE_RECORD_CHAT_TOOLS = new HashSet<String>(
             Arrays.asList("AI_GIRLFRIEND", "AI_BOYFRIEND")
+    );
+    // 安全修复：SSE 流式生成使用有界线程池，防并发用户耗尽线程
+    // ponytail: 核心 8 + 队列 100 + 拒绝策略 AbortPolicy（触发 503 由前端兜底）
+    // 升级路径：SSE 改用 WebFlux 响应式可彻底解决线程阻塞
+    private static final ThreadPoolExecutor STREAM_EXECUTOR = new ThreadPoolExecutor(
+            8, 8, 60L, TimeUnit.SECONDS,
+            new LinkedBlockingQueue<Runnable>(100),
+            new ThreadPoolExecutor.AbortPolicy()
     );
 
     private final AiToolRepository aiToolRepository;
@@ -75,17 +86,20 @@ public class AiGenerateService {
 
     public GenerateResponse generate(GenerateRequest request) {
         GenerateContext context = prepareGenerate(request);
+        // 安全修复：非会员在生成前原子扣减次数，避免并发请求绕过限制
+        // ponytail: 生成失败不回补次数（API 费用已产生），符合"按调用计费"惯例
+        if (!isActiveMember(context.user)) {
+            boolean consumed = userRepository.consumeGenerateCount(context.userId);
+            if (!consumed) {
+                generationRecordRepository.markFailed(context.recordId, "生成次数不足");
+                throw new BusinessException(ErrorCode.GENERATE_COUNT_NOT_ENOUGH);
+            }
+        }
 
         try {
             AiCompletion completion = aiProvider.chat(context.model, context.prompt);
             String documentContent = completion.getContent() == null ? "" : completion.getContent();
             generationRecordRepository.markSuccess(context.recordId, documentContent, completion.getTokenUsage(), completion.getModelName());
-            if (!isActiveMember(context.user)) {
-                boolean consumed = userRepository.consumeGenerateCount(context.userId);
-                if (!consumed) {
-                    throw new BusinessException(ErrorCode.GENERATE_COUNT_NOT_ENOUGH);
-                }
-            }
             return new GenerateResponse(context.recordId, documentContent);
         } catch (BusinessException ex) {
             generationRecordRepository.markFailed(context.recordId, ex.getMessage());
@@ -99,6 +113,15 @@ public class AiGenerateService {
     public SseEmitter generateStream(GenerateRequest request) {
         SseEmitter emitter = new SseEmitter(180_000L);
         GenerateContext context = prepareGenerate(request);
+        // 安全修复：非会员在生成前原子扣减次数，避免并发请求绕过限制
+        if (!isActiveMember(context.user)) {
+            boolean consumed = userRepository.consumeGenerateCount(context.userId);
+            if (!consumed) {
+                generationRecordRepository.markFailed(context.recordId, "生成次数不足");
+                sendStreamError(emitter, ErrorCode.GENERATE_COUNT_NOT_ENOUGH.getMessage());
+                return emitter;
+            }
+        }
         try {
             emitter.send(SseEmitter.event().name("record").data(context.recordId));
         } catch (IOException ex) {
@@ -106,36 +129,34 @@ public class AiGenerateService {
             return emitter;
         }
 
-        Thread worker = new Thread(() -> {
-            StreamChunkBuffer buffer = new StreamChunkBuffer(emitter);
-            try {
-                AiCompletion completion = aiProvider.streamChat(context.model, context.prompt, new TextChunkHandler() {
-                    @Override
-                    public void onChunk(String chunk) throws Exception {
-                        buffer.append(chunk);
-                    }
-                });
-                buffer.flush();
-                String documentContent = completion.getContent() == null ? "" : completion.getContent();
-                generationRecordRepository.markSuccess(context.recordId, documentContent, completion.getTokenUsage(), completion.getModelName());
-                if (!isActiveMember(context.user)) {
-                    boolean consumed = userRepository.consumeGenerateCount(context.userId);
-                    if (!consumed) {
-                        throw new BusinessException(ErrorCode.GENERATE_COUNT_NOT_ENOUGH);
-                    }
+        try {
+            STREAM_EXECUTOR.submit(() -> {
+                StreamChunkBuffer buffer = new StreamChunkBuffer(emitter);
+                try {
+                    AiCompletion completion = aiProvider.streamChat(context.model, context.prompt, new TextChunkHandler() {
+                        @Override
+                        public void onChunk(String chunk) throws Exception {
+                            buffer.append(chunk);
+                        }
+                    });
+                    buffer.flush();
+                    String documentContent = completion.getContent() == null ? "" : completion.getContent();
+                    generationRecordRepository.markSuccess(context.recordId, documentContent, completion.getTokenUsage(), completion.getModelName());
+                    emitter.send(SseEmitter.event().name("done").data(context.recordId));
+                    emitter.complete();
+                } catch (BusinessException ex) {
+                    generationRecordRepository.markFailed(context.recordId, ex.getMessage());
+                    sendStreamError(emitter, ex.getMessage());
+                } catch (Exception ex) {
+                    generationRecordRepository.markFailed(context.recordId, ex.getMessage());
+                    sendStreamError(emitter, ErrorCode.AI_GENERATE_FAILED.getMessage());
                 }
-                emitter.send(SseEmitter.event().name("done").data(context.recordId));
-                emitter.complete();
-            } catch (BusinessException ex) {
-                generationRecordRepository.markFailed(context.recordId, ex.getMessage());
-                sendStreamError(emitter, ex.getMessage());
-            } catch (Exception ex) {
-                generationRecordRepository.markFailed(context.recordId, ex.getMessage());
-                sendStreamError(emitter, ErrorCode.AI_GENERATE_FAILED.getMessage());
-            }
-        }, "ai-generate-stream-" + context.recordId);
-        worker.setDaemon(true);
-        worker.start();
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ex) {
+            // 队列满：触发 503 兜底，让前端重试
+            generationRecordRepository.markFailed(context.recordId, "服务繁忙，请稍后重试");
+            sendStreamError(emitter, "当前生成请求较多，请稍后重试");
+        }
         return emitter;
     }
 

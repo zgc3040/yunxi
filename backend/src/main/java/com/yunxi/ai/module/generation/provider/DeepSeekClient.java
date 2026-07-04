@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RequestCallback;
@@ -32,11 +33,16 @@ public class DeepSeekClient {
 
     private final DeepSeekProperties properties;
     private final ObjectMapper objectMapper;
-    private final RestTemplate restTemplate = new RestTemplate();
+    // 安全修复：显式设置超时，防止上游 AI 服务挂起导致 Tomcat 线程被长期占用
+    private final RestTemplate restTemplate;
 
     public DeepSeekClient(DeepSeekProperties properties, ObjectMapper objectMapper) {
         this.properties = properties;
         this.objectMapper = objectMapper;
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000);   // 5s 连接超时
+        factory.setReadTimeout(60000);     // 60s 读超时（SSE 流式可能较慢，但仍需上限）
+        this.restTemplate = new RestTemplate(factory);
     }
 
     public AiCompletion chat(AiModel model, String prompt) {
@@ -176,11 +182,50 @@ public class DeepSeekClient {
 
     private String endpoint(AiModel model) {
         String baseUrl = StringUtils.hasText(model.getBaseUrl()) ? model.getBaseUrl() : defaultBaseUrl(model);
+        // 安全修复：SSRF 防护 - baseUrl 必须是 https/http 公网地址，防 admin 配置内网地址作扫描器
+        if (!isPublicHttpUrl(baseUrl)) {
+            throw new BusinessException(ErrorCode.AI_GENERATE_FAILED, "AI 模型 Base URL 必须为公网 http(s) 地址");
+        }
         String normalized = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         if (normalized.endsWith("/chat/completions")) {
             return normalized;
         }
         return normalized + "/chat/completions";
+    }
+
+    /**
+     * 安全修复：校验 baseUrl 仅使用 http/https 协议且目标主机为公网地址。
+     * ponytail: 与 ArticleContentFetcher.isPublicHttpUrl 同源逻辑，未抽公共工具避免引入新依赖。
+     * 升级路径：如有多处复用需求，可抽到 common.security 包。
+     */
+    private boolean isPublicHttpUrl(String urlValue) {
+        if (!StringUtils.hasText(urlValue)) {
+            return false;
+        }
+        try {
+            java.net.URL url = new java.net.URL(urlValue);
+            String protocol = url.getProtocol();
+            if (!"http".equalsIgnoreCase(protocol) && !"https".equalsIgnoreCase(protocol)) {
+                return false;
+            }
+            String host = url.getHost();
+            if (!StringUtils.hasText(host)) {
+                return false;
+            }
+            java.net.InetAddress[] addresses = java.net.InetAddress.getAllByName(host);
+            for (java.net.InetAddress addr : addresses) {
+                if (addr.isLoopbackAddress()
+                        || addr.isAnyLocalAddress()
+                        || addr.isLinkLocalAddress()
+                        || addr.isSiteLocalAddress()
+                        || addr.isMulticastAddress()) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
     }
 
     private String bearerToken(String apiKey) {

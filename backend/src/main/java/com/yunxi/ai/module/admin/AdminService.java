@@ -377,10 +377,12 @@ public class AdminService {
         adminRepository.updateUserStatus(id, status != null && status == 1 ? 1 : 0);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void deleteUser(Long id) {
         adminRepository.deleteUser(id);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void deleteUsers(List<Long> ids) {
         validateIds(ids);
         adminRepository.deleteUsers(ids);

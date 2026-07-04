@@ -26,6 +26,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 @Service
@@ -34,6 +35,11 @@ public class AuthService {
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[A-Za-z0-9_]{4,20}$");
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final long TOKEN_TTL_MILLIS = 7L * 24 * 60 * 60 * 1000;
+    // 安全修复：登录失败计数锁定，防密码爆破。5 次失败后锁 15 分钟。
+    // ponytail: 单实例内存方案，多实例部署需改 Redis；条目自然过期（锁定窗口过后下次失败自动重置计数）
+    private static final int LOGIN_FAIL_THRESHOLD = 5;
+    private static final long LOGIN_LOCK_MILLIS = 15L * 60 * 1000;
+    private static final ConcurrentHashMap<String, LoginAttempt> LOGIN_ATTEMPTS = new ConcurrentHashMap<>();
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -287,15 +293,48 @@ public class AuthService {
     }
 
     private AuthResponse loginExistingUser(UserAccount user, String password) {
+        String lockKey = loginLockKey(user);
+        // 安全修复：锁定检查 - 失败次数超阈值且未过锁定窗口直接拒绝
+        LoginAttempt attempt = LOGIN_ATTEMPTS.get(lockKey);
+        if (attempt != null && attempt.failCount >= LOGIN_FAIL_THRESHOLD
+                && System.currentTimeMillis() - attempt.lastFailAt < LOGIN_LOCK_MILLIS) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "登录失败次数过多，请 15 分钟后再试");
+        }
+
         if (user == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
+            recordLoginFailure(lockKey);
             throw new BusinessException(ErrorCode.PASSWORD_ERROR);
         }
         if (user.getStatus() == null || user.getStatus() != 1) {
             throw new BusinessException(ErrorCode.USER_DISABLED);
         }
 
+        // 登录成功：清空失败计数
+        LOGIN_ATTEMPTS.remove(lockKey);
         userRepository.updateLastLoginAt(user.getId());
         return buildAuthResponse(user);
+    }
+
+    private String loginLockKey(UserAccount user) {
+        // ponytail: 用 username/mobile/email 任一作为锁键，避免不同入口爆破同一账号
+        String key = user.getMobile();
+        if (!StringUtils.hasText(key)) {
+            key = user.getEmail();
+        }
+        if (!StringUtils.hasText(key)) {
+            key = user.getUsername();
+        }
+        return key == null ? String.valueOf(user.getId()) : key.toLowerCase(Locale.ROOT);
+    }
+
+    private void recordLoginFailure(String lockKey) {
+        long now = System.currentTimeMillis();
+        LOGIN_ATTEMPTS.compute(lockKey, (k, existing) -> {
+            if (existing == null || now - existing.lastFailAt > LOGIN_LOCK_MILLIS) {
+                return new LoginAttempt(1, now);
+            }
+            return new LoginAttempt(existing.failCount + 1, now);
+        });
     }
 
     public void logout(String authorization) {
@@ -398,6 +437,16 @@ public class AuthService {
         Long inviterUserId = userRepository.findActiveAgentIdByInviteCode(normalizedCode);
         if (inviterUserId != null) {
             userRepository.bindInviter(userId, inviterUserId);
+        }
+    }
+
+    /** 登录失败计数 + 最后失败时间，无锁内存方案。 */
+    private static class LoginAttempt {
+        final int failCount;
+        final long lastFailAt;
+        LoginAttempt(int failCount, long lastFailAt) {
+            this.failCount = failCount;
+            this.lastFailAt = lastFailAt;
         }
     }
 }

@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import DOMPurify from 'dompurify';
 import { getTutorialArticle, type TutorialArticle } from '@/api/system';
 import { useAppCacheStore } from '@/stores/appCache';
 
@@ -48,7 +49,8 @@ onMounted(async () => {
 
 function renderContent(value: string) {
   if (/<[a-z][\s\S]*>/i.test(value)) {
-    return value;
+    // 安全修复：HTML 内容必须经 DOMPurify 消毒，防止存储型 XSS
+    return DOMPurify.sanitize(value, { USE_PROFILES: { html: true } });
   }
   return value
     .split(/\n/)

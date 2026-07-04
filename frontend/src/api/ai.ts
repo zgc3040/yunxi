@@ -48,7 +48,8 @@ export interface GenerateStreamHandlers {
 
 export async function generateStream(
   data: { toolCode: string; input: Record<string, unknown> },
-  handlers: GenerateStreamHandlers
+  handlers: GenerateStreamHandlers,
+  signal?: AbortSignal
 ) {
   const token = localStorage.getItem(TOKEN_KEY);
   const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
@@ -59,7 +60,8 @@ export async function generateStream(
       Accept: 'text/event-stream',
       ...(token ? { Authorization: `Bearer ${token}` } : {})
     },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
+    signal
   });
 
   if (response.status === 401) {
@@ -113,25 +115,42 @@ export async function generateStream(
     }
   };
 
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) {
-      break;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) {
+        break;
+      }
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split(/\r?\n\r?\n/);
+      buffer = events.pop() || '';
+      events.forEach(consumeEvent);
+      if (streamError) {
+        break;
+      }
     }
-    buffer += decoder.decode(value, { stream: true });
-    const events = buffer.split(/\r?\n\r?\n/);
-    buffer = events.pop() || '';
-    events.forEach(consumeEvent);
-    if (streamError) {
-      break;
-    }
-  }
 
-  buffer += decoder.decode();
-  if (buffer.trim()) {
-    consumeEvent(buffer);
-  }
-  if (streamError) {
-    throw new Error(streamError);
+    buffer += decoder.decode();
+    if (buffer.trim()) {
+      consumeEvent(buffer);
+    }
+    if (streamError) {
+      throw new Error(streamError);
+    }
+  } catch (err) {
+    // 安全修复：组件卸载触发的 AbortError 不当作错误冒泡
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return;
+    }
+    if (err instanceof Error && err.message) {
+      throw err;
+    }
+    throw new Error('生成失败，请稍后重试');
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // 已释放时忽略
+    }
   }
 }

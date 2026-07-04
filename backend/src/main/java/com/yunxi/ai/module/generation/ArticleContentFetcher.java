@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -69,7 +70,43 @@ public class ArticleContentFetcher {
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
             return "";
         }
+        // 安全修复：SSRF 防护 - 拒绝私网/回环/链路本地地址，防止服务端被用作内网扫描器
+        if (!isPublicHttpUrl(url)) {
+            return "";
+        }
         return url;
+    }
+
+    /**
+     * 安全修复：校验 URL 仅使用 http/https 协议且目标主机为公网地址。
+     * ponytail: DNS 解析后再校验，可挡住直接写 IP 的私网地址；
+     * 不防 DNS rebinding（同一域名两次解析返回不同 IP），升级路径是用自定义 SocketFactory 强制二次解析。
+     */
+    private boolean isPublicHttpUrl(String urlValue) {
+        try {
+            URL url = new URL(urlValue);
+            String protocol = url.getProtocol();
+            if (!"http".equalsIgnoreCase(protocol) && !"https".equalsIgnoreCase(protocol)) {
+                return false;
+            }
+            String host = url.getHost();
+            if (!StringUtils.hasText(host)) {
+                return false;
+            }
+            InetAddress[] addresses = InetAddress.getAllByName(host);
+            for (InetAddress addr : addresses) {
+                if (addr.isLoopbackAddress()
+                        || addr.isAnyLocalAddress()
+                        || addr.isLinkLocalAddress()
+                        || addr.isSiteLocalAddress()
+                        || addr.isMulticastAddress()) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
     }
 
     private String requestHtml(String urlValue) throws Exception {

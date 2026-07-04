@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { h } from 'vue';
 import { useAdminAuthStore } from '@/stores/auth';
 
 export const router = createRouter({
@@ -32,6 +33,18 @@ export const router = createRouter({
         { path: 'feedbacks', component: () => import('@/views/FeedbacksView.vue') },
         { path: 'account', component: () => import('@/views/AccountView.vue') }
       ]
+    },
+    {
+      // 安全修复：捕获未匹配路由，避免空白页
+      path: '/:pathMatch(.*)*',
+      component: {
+        render: () => h('div', { style: 'min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px' }, [
+          h('h1', { style: 'font-size:48px;margin:0' }, '404'),
+          h('p', { style: 'color:#666;margin:0' }, '页面不存在'),
+          h('a', { href: '/dashboard', style: 'color:#409eff' }, '返回控制台')
+        ])
+      },
+      meta: { requiresAuth: true }
     }
   ]
 });

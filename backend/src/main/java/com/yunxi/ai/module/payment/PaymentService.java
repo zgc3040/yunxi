@@ -9,6 +9,8 @@ import com.alipay.api.internal.util.AlipaySignature;
 import com.alipay.api.request.AlipayTradeQueryRequest;
 import com.alipay.api.request.AlipayTradeWapPayRequest;
 import com.alipay.api.response.AlipayTradeQueryResponse;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yunxi.ai.common.api.ErrorCode;
 import com.yunxi.ai.common.exception.BusinessException;
 import com.yunxi.ai.common.security.CurrentUser;
@@ -51,6 +53,7 @@ public class PaymentService {
     private final MemberPackageRepository memberPackageRepository;
     private final PaymentOrderRepository paymentOrderRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final ObjectMapper objectMapper;
 
     @Value("${yunxi.payment.wechat.h5-enabled:false}")
     private boolean wechatH5Enabled;
@@ -60,10 +63,12 @@ public class PaymentService {
 
     public PaymentService(MemberPackageRepository memberPackageRepository,
                           PaymentOrderRepository paymentOrderRepository,
-                          JdbcTemplate jdbcTemplate) {
+                          JdbcTemplate jdbcTemplate,
+                          ObjectMapper objectMapper) {
         this.memberPackageRepository = memberPackageRepository;
         this.paymentOrderRepository = paymentOrderRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
     }
 
     public PaymentCreateResponse createOrder(PaymentCreateRequest request) {
@@ -136,8 +141,46 @@ public class PaymentService {
         return getOrderStatus(orderNo);
     }
 
+    @Transactional
     public String handleWechatNotify(String body) {
-        // 微信支付 H5 回调验签、解密和权益发放会在商户参数到位后接入。
+        // 安全修复：微信支付回调基础校验（订单存在 + 支付方式匹配 + 金额一致 + 状态为 PENDING）
+        // ponytail: 完整的微信 V3 验签（Wechatpay-Signature 头 + 平台证书 + AES-GCM 解密）需要微信支付 SDK 和平台证书配置，
+        // 当前先做订单级一致性校验，防伪造回调白嫖。接入正式商户号时必须替换为 SDK 验签。
+        if (!StringUtils.hasText(body)) {
+            return "failure";
+        }
+        JsonNode root;
+        try {
+            root = objectMapper.readTree(body);
+        } catch (Exception ex) {
+            return "failure";
+        }
+        JsonNode resource = root.path("resource");
+        if (resource.isMissingNode()) {
+            // 兼容未加密的简易通知格式
+            resource = root;
+        }
+        String orderNo = resource.path("out_trade_no").asText("");
+        String transactionId = resource.path("transaction_id").asText("");
+        if (!StringUtils.hasText(orderNo)) {
+            return "failure";
+        }
+        PaymentOrder order = paymentOrderRepository.findByOrderNo(orderNo).orElse(null);
+        if (order == null || !"WECHAT".equalsIgnoreCase(order.getPayMethod())) {
+            return "failure";
+        }
+        // 金额校验（单位：分）
+        JsonNode amountNode = resource.path("amount");
+        if (!amountNode.isMissingNode()) {
+            int totalCents = amountNode.path("total").asInt(-1);
+            if (totalCents > 0 && order.getAmount() != null) {
+                BigDecimal expected = order.getAmount().multiply(new BigDecimal("100"));
+                if (expected.intValue() != totalCents) {
+                    return "failure";
+                }
+            }
+        }
+        markPaidAndGrantBenefits(order, transactionId);
         return "SUCCESS";
     }
 

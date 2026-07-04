@@ -45,5 +45,14 @@ http.interceptors.response.use(
     }
     return body;
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    // 安全修复：HTTP 401（Spring Security 默认返回的状态码）也要清 token 跳登录，与 frontend 一致
+    if (error?.response?.status === 401) {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
 );

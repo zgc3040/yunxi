@@ -91,8 +91,12 @@ const loginMethodForm = reactive({
 });
 
 onMounted(async () => {
-  const [result] = await Promise.all([getAdminProfile(), loadLoginMethods()]);
-  form.username = result.data.username;
+  try {
+    const [result] = await Promise.all([getAdminProfile(), loadLoginMethods()]);
+    form.username = result.data.username;
+  } catch (err: any) {
+    ElMessage.error(err?.message || '加载账号信息失败');
+  }
 });
 
 async function save() {
@@ -103,6 +107,8 @@ async function save() {
     form.oldPassword = '';
     form.newPassword = '';
     ElMessage.success('管理员账号已更新');
+  } catch (err: any) {
+    ElMessage.error(err?.message || '保存失败');
   } finally {
     saving.value = false;
   }
@@ -133,6 +139,10 @@ async function saveLoginMethods() {
     });
     uiIconConfig.value = result.data;
     ElMessage.success('登录方式已保存');
+  } catch (err: any) {
+    ElMessage.error(err?.message || '保存登录方式失败');
+    // 失败时回滚到服务端最新值，避免开关状态与后端不一致
+    await loadLoginMethods();
   } finally {
     savingLoginMethods.value = false;
   }

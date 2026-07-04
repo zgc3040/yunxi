@@ -58,7 +58,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import MobileLayout from '@/layouts/MobileLayout.vue';
 import { submitFeedback } from '@/api/system';
@@ -81,6 +81,14 @@ const types = [
 ];
 
 const canSubmit = computed(() => form.content.length > 0);
+let backTimer: number | undefined;
+
+onBeforeUnmount(() => {
+  // 安全修复：清理未完成的返回定时器，避免组件卸载后仍触发路由跳转
+  if (backTimer) {
+    window.clearTimeout(backTimer);
+  }
+});
 
 async function submit() {
   if (!canSubmit.value) {
@@ -94,7 +102,7 @@ async function submit() {
     message.value = '反馈已提交，感谢您的建议';
     form.content = '';
     form.contact = '';
-    window.setTimeout(() => {
+    backTimer = window.setTimeout(() => {
       router.back();
     }, 700);
   } catch (error: any) {

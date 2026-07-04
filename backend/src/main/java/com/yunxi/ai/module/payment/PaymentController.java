@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
+import java.util.Locale;
 import java.util.Map;
 
 @RestController
@@ -48,10 +49,27 @@ public class PaymentController {
 
     @GetMapping(value = "/h5/placeholder", produces = "text/html;charset=UTF-8")
     public String h5Placeholder(@RequestParam String method, @RequestParam String orderNo) {
+        // 安全修复：method 白名单校验 + orderNo HTML 转义，防反射型 XSS
+        String normalizedMethod = method == null ? "" : method.trim().toUpperCase(Locale.ROOT);
+        if (!"WECHAT".equals(normalizedMethod) && !"ALIPAY".equals(normalizedMethod)) {
+            normalizedMethod = "UNKNOWN";
+        }
+        String safeOrderNo = escapeHtml(orderNo == null ? "" : orderNo);
         return "<!doctype html><html><head><meta charset=\"utf-8\"><title>H5支付待接入</title></head>" +
                 "<body style=\"font-family:Arial,'Microsoft YaHei',sans-serif;padding:32px;\">" +
-                "<h2>H5支付待接入</h2><p>支付方式：" + method + "</p><p>订单号：" + orderNo + "</p>" +
+                "<h2>H5支付待接入</h2><p>支付方式：" + normalizedMethod + "</p><p>订单号：" + safeOrderNo + "</p>" +
                 "<p>商户接口参数配置完成后，这里会跳转到真实支付页面。</p></body></html>";
+    }
+
+    private static String escapeHtml(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
     }
 
     @PostMapping("/wechat/h5/notify")

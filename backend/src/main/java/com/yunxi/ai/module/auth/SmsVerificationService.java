@@ -138,6 +138,10 @@ public class SmsVerificationService {
                 scene
         );
         if (records.isEmpty() || !passwordEncoder.matches(normalizedCode, records.get(0).codeHash)) {
+            // 安全修复：验证码错误即作废，防止 6 位验证码被暴力枚举（100 万种组合）
+            if (!records.isEmpty()) {
+                jdbcTemplate.update("UPDATE sms_verification_code SET used_at = NOW() WHERE id = ?", records.get(0).id);
+            }
             throw new BusinessException(ErrorCode.BAD_REQUEST, "短信验证码错误或已过期");
         }
         jdbcTemplate.update("UPDATE sms_verification_code SET used_at = NOW() WHERE id = ?", records.get(0).id);
@@ -148,8 +152,10 @@ public class SmsVerificationService {
         String signName = smsConfig.getSignName();
         String templateCode = smsConfig.getTemplateCode();
         if (!enabled) {
-            log.info("短信服务未启用，预留发送验证码 mobile={}, code={}, signName={}, templateCode={}",
-                    maskMobile(mobile), code, signName, templateCode);
+            // 安全修复：不打印明文验证码到日志，仅记录手机号和掩码后的码（前 1 位 + ***）
+            // ponytail: 开发环境需要看码可临时改成 log.info("code={}", code) 但禁止提交
+            log.info("短信服务未启用，预留发送验证码 mobile={}, codePrefix={}***, signName={}, templateCode={}",
+                    maskMobile(mobile), code.length() > 0 ? code.substring(0, 1) : "", signName, templateCode);
             return code;
         }
         if (isAliyunProvider(smsConfig.getProvider())) {

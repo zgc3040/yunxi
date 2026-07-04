@@ -304,6 +304,7 @@ public class UserService {
         return response;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public WithdrawalSummaryResponse createWithdrawal(WithdrawalCreateRequest request) {
         UserAccount user = currentActiveUser();
         assertActiveAgent(user);
@@ -315,6 +316,8 @@ public class UserService {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "提现金额必须大于0");
         }
         amount = amount.setScale(2, BigDecimal.ROUND_HALF_UP);
+        // 安全修复：先锁住用户佣金记录行，串行化并发提现，再校验可提现金额
+        withdrawalRepository.lockCommissionRecords(user.getId());
         BigDecimal available = withdrawalRepository.withdrawableIncome(user.getId()).setScale(2, BigDecimal.ROUND_HALF_UP);
         if (amount.compareTo(available) > 0) {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "提现金额不能超过可提现收入");

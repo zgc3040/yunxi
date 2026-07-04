@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { h } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 
 export const router = createRouter({
@@ -32,7 +33,19 @@ export const router = createRouter({
     { path: '/tutorial/:id', component: () => import('@/views/TutorialDetailView.vue'), meta: { public: true } },
     { path: '/privacy', component: () => import('@/views/PrivacyView.vue'), meta: { public: true } },
     { path: '/terms', component: () => import('@/views/TermsView.vue'), meta: { public: true } },
-    { path: '/payment-agreement', component: () => import('@/views/PaymentAgreementView.vue'), meta: { public: true } }
+    { path: '/payment-agreement', component: () => import('@/views/PaymentAgreementView.vue'), meta: { public: true } },
+    {
+      // 安全修复：捕获未匹配路由，避免空白页
+      path: '/:pathMatch(.*)*',
+      component: {
+        render: () => h('div', { style: 'min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px' }, [
+          h('h1', { style: 'font-size:48px;margin:0' }, '404'),
+          h('p', { style: 'color:#666;margin:0' }, '页面不存在'),
+          h('a', { href: '/home', style: 'color:#4a7dff' }, '返回首页')
+        ])
+      },
+      meta: { public: true }
+    }
   ]
 });
 

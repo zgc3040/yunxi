@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <main class="login-page">
     <section class="login-panel">
       <div class="login-copy">
@@ -34,8 +34,8 @@ const authStore = useAdminAuthStore();
 const loading = ref(false);
 const errorMessage = ref('');
 const form = reactive({
-  username: 'admin',
-  password: 'Admin@123'
+  username: '',
+  password: ''
 });
 
 async function handleLogin() {

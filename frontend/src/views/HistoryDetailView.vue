@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { deleteHistory, getHistoryDetail, type HistoryDetail } from '@/api/history';
 import { getUiIconConfig, type UiIconConfig } from '@/api/system';
@@ -96,6 +96,13 @@ onMounted(() => {
   applyCachedCopyIcon();
   loadDetail();
   loadCopyIcon();
+});
+
+onBeforeUnmount(() => {
+  // 安全修复：清理未完成的复制提示定时器
+  if (copyTipTimer) {
+    window.clearTimeout(copyTipTimer);
+  }
 });
 
 async function loadDetail() {
