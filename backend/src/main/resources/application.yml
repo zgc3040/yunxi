@@ -1,0 +1,73 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: yunxi-ai-backend
+  profiles:
+    active: dev
+  datasource:
+    url: jdbc:mysql://localhost:3306/yunxi_ai?useUnicode=true&characterEncoding=utf8&useSSL=false
+    username: root
+    password:
+    driver-class-name: com.mysql.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 22MB
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS_ENABLE:true}
+          ssl:
+            enable: ${MAIL_SMTP_SSL_ENABLE:false}
+
+logging:
+  level:
+    root: info
+
+yunxi:
+  email:
+    from: ${MAIL_FROM:${MAIL_USERNAME:}}
+    sender-name: ${MAIL_SENDER_NAME:云羲AI}
+    code-expire-minutes: ${MAIL_CODE_EXPIRE_MINUTES:10}
+  sms:
+    enabled: ${SMS_ENABLED:false}
+    provider: ${SMS_PROVIDER:}
+    access-key-id: ${SMS_ACCESS_KEY_ID:}
+    access-key-secret: ${SMS_ACCESS_KEY_SECRET:}
+    sign-name: ${SMS_SIGN_NAME:云羲AI}
+    template-code: ${SMS_TEMPLATE_CODE:}
+    code-expire-minutes: ${SMS_CODE_EXPIRE_MINUTES:10}
+  ai:
+    default-model-code: ${YUNXI_AI_DEFAULT_MODEL_CODE:DEEPSEEK_REASONER}
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:}
+      default-base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+  payment:
+    wechat:
+      h5-enabled: ${WECHAT_H5_ENABLED:false}
+      mch-id: ${WECHAT_MCH_ID:}
+      app-id: ${WECHAT_APP_ID:}
+      api-v3-key: ${WECHAT_API_V3_KEY:}
+      private-key-path: ${WECHAT_PRIVATE_KEY_PATH:}
+      notify-url: ${WECHAT_NOTIFY_URL:}
+    alipay:
+      h5-enabled: ${ALIPAY_H5_ENABLED:false}
+      app-id: ${ALIPAY_APP_ID:}
+      private-key: ${ALIPAY_PRIVATE_KEY:}
+      public-key: ${ALIPAY_PUBLIC_KEY:}
+      gateway-url: ${ALIPAY_GATEWAY_URL:https://openapi.alipay.com/gateway.do}
+      notify-url: ${ALIPAY_NOTIFY_URL:}

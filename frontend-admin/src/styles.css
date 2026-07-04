@@ -1,0 +1,217 @@
+:root {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  color: #1f2937;
+  background: #eef2f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 1180px;
+  margin: 0;
+  background: #eef2f7;
+}
+
+#app {
+  height: 100vh;
+}
+
+.admin-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.admin-aside {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #111827;
+  overflow: hidden;
+}
+
+.admin-aside .el-menu {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-right: 0;
+}
+
+.admin-aside .el-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-aside .el-menu::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+}
+
+.admin-aside .el-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-content-shell {
+  min-width: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: grid;
+  gap: 4px;
+  height: 76px;
+  align-content: center;
+  padding: 0 22px;
+  color: #fff;
+}
+
+.brand strong {
+  font-size: 20px;
+}
+
+.brand span {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.admin-header {
+  display: flex;
+  height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.admin-header p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.admin-main {
+  height: calc(100vh - 76px);
+  padding: 20px;
+  background: #eef2f7;
+  overflow: auto;
+}
+
+.stat-card {
+  border: 0;
+}
+
+.stat-card span,
+.stat-card strong {
+  display: block;
+}
+
+.stat-card span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.stat-card strong {
+  margin-top: 12px;
+  color: #111827;
+  font-size: 32px;
+}
+
+.section-card {
+  margin-top: 16px;
+  border: 0;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.table-header > span {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+}
+
+.pager {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.login-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.18), transparent 32%),
+    linear-gradient(135deg, #0f172a, #1e293b);
+}
+
+.login-panel {
+  display: grid;
+  width: min(920px, calc(100vw - 48px));
+  min-height: 480px;
+  grid-template-columns: 1.05fr 0.95fr;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.32);
+}
+
+.login-copy {
+  display: grid;
+  align-content: center;
+  padding: 54px;
+  background:
+    linear-gradient(135deg, rgba(37, 99, 235, 0.95), rgba(20, 184, 166, 0.86)),
+    #2563eb;
+  color: #fff;
+}
+
+.login-copy span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-copy h1 {
+  margin: 18px 0 14px;
+  font-size: 38px;
+  line-height: 1.18;
+}
+
+.login-copy p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 16px;
+}
+
+.login-form {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 54px;
+}
+
+.login-button {
+  width: 100%;
+  margin-top: 8px;
+}
